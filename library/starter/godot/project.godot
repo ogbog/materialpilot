@@ -1,0 +1,10 @@
+; Starter material library: open this folder in Godot 4.4+ (tested with 4.7).
+config_version=5
+
+[application]
+config/name="Starter Material Library"
+run/main_scene="res://demo/library_demo.tscn"
+config/features=PackedStringArray("4.7")
+
+[rendering]
+textures/vram_compression/import_etc2_astc=true
