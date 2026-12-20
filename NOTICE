@@ -4,3 +4,9 @@ Copyright 2026 MaterialPilot contributors
 Material Maker is Copyright RodZill4 and contributors and is licensed under the MIT License.
 MaterialPilot is an independent integration and is not endorsed by the Material Maker project.
 
+
+This distribution is a modified fork of MaterialPilot by Sam Sankar (SS-360),
+https://github.com/SS-360/materialpilot, licensed under the Apache License 2.0.
+Modifications (Material Maker 1.8 support, engine export profiles, channel packing,
+trim sheets, live link, texture budgets, auto-reconnect) are Copyright 2026 ogbog
+and contributors, and are listed in CHANGELOG.md.
