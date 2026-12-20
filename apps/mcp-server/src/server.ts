@@ -58,7 +58,7 @@ export function createMaterialPilotServer(
     allowedExtensions: [".ptex", ".png", ".exr", ".tres", ".md", ".json"]
   });
   const server = new McpServer(
-    { name: "materialpilot", version: "0.1.0" },
+    { name: "material-maker-mcp", version: "0.2.0" },
     { capabilities: { logging: {} }, instructions: serverInstructions }
   );
   registerTools(server, backend, policy, workspacePolicy);

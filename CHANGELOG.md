@@ -6,6 +6,13 @@ All notable changes use Keep a Changelog conventions.
 
 ### Added
 
+- Published as **Material Maker MCP** (`material-maker-mcp` on npm,
+  `io.github.ogbog/material-maker-mcp` in the MCP registry), a fork of MaterialPilot. One bundled
+  package ships the server and the native bridge addon; `pnpm build:npm` builds it and CI packs it.
+- `material-maker-mcp install-addon <material-maker-dir>` copies the bridge into a Material Maker
+  source checkout and registers its autoload and editor plugin in `project.godot` (with a backup).
+- `--version` and `--help`.
+
 - Material Maker 1.8 support. The generated catalog now comes from the 1.8 node library (399
   descriptors) and tags each node with the release that introduced it: Trimsheet, Crop, Set Alpha,
   Gaussian Blur HQ (+X/Y), and Clouds Noise 2 require 1.8. Tiler and Splatter expose 1.8's

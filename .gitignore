@@ -11,3 +11,8 @@ coverage/
 .tools/
 artifacts/
 *.tsbuildinfo
+packaging/npm/dist/
+packaging/npm/addon/
+packaging/npm/LICENSE
+packaging/npm/NOTICE
+*.tgz

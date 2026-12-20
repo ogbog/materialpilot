@@ -1,0 +1,43 @@
+{
+  "name": "material-maker-mcp",
+  "version": "0.2.0",
+  "description": "MCP server for Material Maker: let AI agents build, validate, preview and export editable procedural materials. Fork of MaterialPilot.",
+  "mcpName": "io.github.ogbog/material-maker-mcp",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "material-maker-mcp": "dist/main.js"
+  },
+  "files": [
+    "dist",
+    "addon",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ogbog/materialpilot.git"
+  },
+  "homepage": "https://github.com/ogbog/materialpilot#readme",
+  "bugs": "https://github.com/ogbog/materialpilot/issues",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "material-maker",
+    "procedural-materials",
+    "pbr",
+    "textures",
+    "godot",
+    "materialpilot"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "express": "^5.3.0",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
+  }
+}
