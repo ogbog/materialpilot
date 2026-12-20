@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ogbog/material-maker-mcp",
+  "title": "Material Maker MCP",
+  "description": "Build, validate, preview and export editable procedural materials in Material Maker.",
+  "repository": {
+    "url": "https://github.com/ogbog/materialpilot",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "material-maker-mcp",
+      "version": "0.2.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "MATERIALPILOT_PERMISSION_MODE",
+          "description": "observe, assisted (default), workspace-autonomous or developer",
+          "isRequired": false
+        },
+        {
+          "name": "MATERIALPILOT_WORKSPACE_ROOTS",
+          "description": "Folders the server may save and export into, separated by ; on Windows and : elsewhere",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}

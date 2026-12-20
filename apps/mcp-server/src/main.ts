@@ -7,6 +7,7 @@ import { BridgeClient } from "@materialpilot/bridge-protocol";
 import type { PermissionMode } from "@materialpilot/domain";
 import { InMemoryBackend, NativeBackend, type MaterialBackend } from "./backend.js";
 import { startHttpServer } from "./http.js";
+import { installAddon } from "./install-addon.js";
 import { createLiveBackend } from "./live-backend.js";
 import { createMaterialPilotServer } from "./server.js";
 
@@ -81,7 +82,50 @@ async function selectBackend(mode: PermissionMode): Promise<MaterialBackend> {
   });
 }
 
-main().catch((error: unknown) => {
+const SERVER_VERSION = "0.2.0";
+
+const USAGE = `material-maker-mcp: MCP server for Material Maker (MaterialPilot)
+
+Usage:
+  material-maker-mcp                         Start the MCP server over STDIO
+  material-maker-mcp install-addon <mm-dir>  Install the native bridge into a Material Maker source checkout
+  material-maker-mcp --version | --help
+`;
+
+function runCommand(args: string[]): boolean {
+  const [command, ...rest] = args;
+  if (command === undefined) return false;
+  if (command === "--version" || command === "-v") {
+    process.stdout.write(`${SERVER_VERSION}\n`);
+    return true;
+  }
+  if (command === "--help" || command === "-h") {
+    process.stdout.write(USAGE);
+    return true;
+  }
+  if (command === "install-addon") {
+    const target = rest[0];
+    if (!target) throw new Error("install-addon needs the Material Maker source folder.");
+    const result = installAddon(target);
+    process.stdout.write(
+      [
+        `Installed the bridge into ${result.addonPath}`,
+        result.autoloadAdded || result.pluginEnabled
+          ? `Registered the autoload and plugin in ${result.projectFile}` +
+            (result.backupFile ? ` (backup: ${result.backupFile})` : "")
+          : `${result.projectFile} already registers the bridge`,
+        "Start Material Maker, then your MCP client."
+      ].join("\n") + "\n"
+    );
+    return true;
+  }
+  throw new Error(`Unknown command: ${command}\n\n${USAGE}`);
+}
+
+(async () => {
+  if (runCommand(process.argv.slice(2))) return;
+  await main();
+})().catch((error: unknown) => {
   process.stderr.write(
     `MaterialPilot MCP failed: ${error instanceof Error ? error.stack : String(error)}\n`
   );

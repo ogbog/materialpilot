@@ -1,12 +1,18 @@
-# MaterialPilot
+# Material Maker MCP
 
 ### A native, local-first MCP bridge for editable procedural materials in Material Maker
 
-[![CI](https://github.com/SS-360/materialpilot/actions/workflows/ci.yml/badge.svg)](https://github.com/SS-360/materialpilot/actions/workflows/ci.yml)
+[![CI](https://github.com/ogbog/materialpilot/actions/workflows/ci.yml/badge.svg)](https://github.com/ogbog/materialpilot/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/material-maker-mcp)](https://www.npmjs.com/package/material-maker-mcp)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Material Maker](https://img.shields.io/badge/Material%20Maker-1.7%20%7C%201.8-478CBF)](https://github.com/RodZill4/material-maker)
 [![Godot](https://img.shields.io/badge/Godot-4.7-478CBF)](https://godotengine.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.13.0-339933)](https://nodejs.org/)
+
+> Material Maker MCP is a fork of [MaterialPilot](https://github.com/SS-360/materialpilot) by Sam
+> Sankar (Apache-2.0). It adds Material Maker 1.8 support, engine export profiles, channel packing,
+> trim sheets, budgets, live links, auto-reconnect and an npm package. The code, tools and
+> environment variables keep the MaterialPilot name, and fixes are offered upstream.
 
 MaterialPilot lets MCP-compatible AI agents inspect, create, organize, validate, preview, save, and
 export real Material Maker projects. It works through Material Maker's native graph and undo APIs,
@@ -144,10 +150,22 @@ real Godot rendering device and are deliberately unavailable in headless session
 
 ## Quick start
 
+### From npm
+
+```bash
+npx material-maker-mcp install-addon /path/to/material-maker   # Material Maker closed
+```
+
+Then point your MCP client at `npx -y material-maker-mcp` (see
+[packaging/npm/README.md](packaging/npm/README.md) for a Claude Desktop example), start Material
+Maker, and skip to [Verify a live session](#verify-a-live-session).
+
+### From source
+
 ### 1. Build MaterialPilot
 
 ```bash
-git clone https://github.com/SS-360/materialpilot.git
+git clone https://github.com/ogbog/materialpilot.git
 cd materialpilot
 corepack enable
 corepack prepare pnpm@11.9.0 --activate
