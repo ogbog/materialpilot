@@ -1,0 +1,140 @@
+[
+  {
+    "name": "stylized_cobblestone",
+    "title": "Stylized Cobblestone",
+    "kind": "stylized",
+    "description": "Chunky hand-painted cobbles: painted top light, warm chipped rims, dark earthy gaps. 2 m per tile.",
+    "nodes": 34,
+    "issues": []
+  },
+  {
+    "name": "stylized_brick_wall",
+    "title": "Stylized Brick Wall",
+    "kind": "stylized",
+    "description": "Warm running-bond bricks with chunky bevels, chipped corners and painted mortar. 2 m per tile.",
+    "nodes": 37,
+    "issues": []
+  },
+  {
+    "name": "stylized_wood_planks",
+    "title": "Stylized Wood Planks",
+    "kind": "stylized",
+    "description": "Hand-painted floor planks: stretched grain, per-plank tone, dark seams and painted edge wear. 2 m per tile.",
+    "nodes": 31,
+    "issues": []
+  },
+  {
+    "name": "stylized_grass",
+    "title": "Stylized Grass Ground",
+    "kind": "stylized",
+    "description": "Painterly grass ground: big colour blotches, layered blade strokes, warm dirt peeking through. 4 m per tile.",
+    "nodes": 31,
+    "issues": []
+  },
+  {
+    "name": "stylized_dirt_path",
+    "title": "Stylized Dirt Path",
+    "kind": "stylized",
+    "description": "Packed earth with scattered painted pebbles and soft ruts. 2 m per tile.",
+    "nodes": 34,
+    "issues": []
+  },
+  {
+    "name": "stylized_roof_tiles",
+    "title": "Stylized Roof Tiles",
+    "kind": "stylized",
+    "description": "Overlapping terracotta shingles: each tile slopes down the roof so the next row casts a painted shadow. 2 m per tile.",
+    "nodes": 35,
+    "issues": []
+  },
+  {
+    "name": "stylized_rock_cliff",
+    "title": "Stylized Rock Cliff",
+    "kind": "stylized",
+    "description": "Faceted cliff rock: stretched voronoi strata, slope-blurred planes, cool shadows and warm lit tops. 4 m per tile.",
+    "nodes": 31,
+    "issues": []
+  },
+  {
+    "name": "stylized_metal_plate",
+    "title": "Stylized Riveted Metal",
+    "kind": "stylized",
+    "description": "Riveted iron panels with painted bright edges and dark grime in seams. Metallic is a 0/1 mask. 1 m per tile.",
+    "nodes": 38,
+    "issues": []
+  },
+  {
+    "name": "trim_castle",
+    "title": "Castle Trim Sheet",
+    "kind": "trimsheet",
+    "description": "Stylized castle trim sheet (horizontal strips, tile in U). 1024 px = 2 m at 512 px/m. Strips top to bottom: big stone blocks, bullnose molding, wood beam, iron strap, small bricks, plaster.",
+    "nodes": 123,
+    "issues": [
+      "MISSING_PARAMETER: trimsheet is missing required parameter size#.",
+      "MISSING_PARAMETER: trimsheet_2 is missing required parameter size#.",
+      "MISSING_PARAMETER: trimsheet_3 is missing required parameter size#.",
+      "MISSING_PARAMETER: trimsheet_4 is missing required parameter size#.",
+      "UNKNOWN_PARAMETER: Unknown parameter size1 on trimsheet.",
+      "UNKNOWN_PARAMETER: Unknown parameter size2 on trimsheet.",
+      "UNKNOWN_PARAMETER: Unknown parameter size3 on trimsheet.",
+      "UNKNOWN_PARAMETER: Unknown parameter size4 on trimsheet.",
+      "UNKNOWN_PARAMETER: Unknown parameter size5 on trimsheet.",
+      "UNKNOWN_PARAMETER: Unknown parameter size6 on trimsheet.",
+      "UNKNOWN_PARAMETER: Unknown parameter size1 on trimsheet_2.",
+      "UNKNOWN_PARAMETER: Unknown parameter size2 on trimsheet_2.",
+      "UNKNOWN_PARAMETER: Unknown parameter size3 on trimsheet_2.",
+      "UNKNOWN_PARAMETER: Unknown parameter size4 on trimsheet_2.",
+      "UNKNOWN_PARAMETER: Unknown parameter size5 on trimsheet_2.",
+      "UNKNOWN_PARAMETER: Unknown parameter size6 on trimsheet_2.",
+      "UNKNOWN_PARAMETER: Unknown parameter size1 on trimsheet_3.",
+      "UNKNOWN_PARAMETER: Unknown parameter size2 on trimsheet_3.",
+      "UNKNOWN_PARAMETER: Unknown parameter size3 on trimsheet_3.",
+      "UNKNOWN_PARAMETER: Unknown parameter size4 on trimsheet_3.",
+      "UNKNOWN_PARAMETER: Unknown parameter size5 on trimsheet_3.",
+      "UNKNOWN_PARAMETER: Unknown parameter size6 on trimsheet_3.",
+      "UNKNOWN_PARAMETER: Unknown parameter size1 on trimsheet_4.",
+      "UNKNOWN_PARAMETER: Unknown parameter size2 on trimsheet_4.",
+      "UNKNOWN_PARAMETER: Unknown parameter size3 on trimsheet_4.",
+      "UNKNOWN_PARAMETER: Unknown parameter size4 on trimsheet_4.",
+      "UNKNOWN_PARAMETER: Unknown parameter size5 on trimsheet_4.",
+      "UNKNOWN_PARAMETER: Unknown parameter size6 on trimsheet_4."
+    ]
+  },
+  {
+    "name": "trim_tavern",
+    "title": "Tavern Trim Sheet",
+    "kind": "trimsheet",
+    "description": "Warm timber-frame trim sheet (horizontal strips, tile in U). Strips: dark beam, plaster, light board, iron band, stone plinth, roof-edge board.",
+    "nodes": 114,
+    "issues": [
+      "MISSING_PARAMETER: trimsheet is missing required parameter size#.",
+      "MISSING_PARAMETER: trimsheet_2 is missing required parameter size#.",
+      "MISSING_PARAMETER: trimsheet_3 is missing required parameter size#.",
+      "MISSING_PARAMETER: trimsheet_4 is missing required parameter size#.",
+      "UNKNOWN_PARAMETER: Unknown parameter size1 on trimsheet.",
+      "UNKNOWN_PARAMETER: Unknown parameter size2 on trimsheet.",
+      "UNKNOWN_PARAMETER: Unknown parameter size3 on trimsheet.",
+      "UNKNOWN_PARAMETER: Unknown parameter size4 on trimsheet.",
+      "UNKNOWN_PARAMETER: Unknown parameter size5 on trimsheet.",
+      "UNKNOWN_PARAMETER: Unknown parameter size6 on trimsheet.",
+      "UNKNOWN_PARAMETER: Unknown parameter size1 on trimsheet_2.",
+      "UNKNOWN_PARAMETER: Unknown parameter size2 on trimsheet_2.",
+      "UNKNOWN_PARAMETER: Unknown parameter size3 on trimsheet_2.",
+      "UNKNOWN_PARAMETER: Unknown parameter size4 on trimsheet_2.",
+      "UNKNOWN_PARAMETER: Unknown parameter size5 on trimsheet_2.",
+      "UNKNOWN_PARAMETER: Unknown parameter size6 on trimsheet_2.",
+      "UNKNOWN_PARAMETER: Unknown parameter size1 on trimsheet_3.",
+      "UNKNOWN_PARAMETER: Unknown parameter size2 on trimsheet_3.",
+      "UNKNOWN_PARAMETER: Unknown parameter size3 on trimsheet_3.",
+      "UNKNOWN_PARAMETER: Unknown parameter size4 on trimsheet_3.",
+      "UNKNOWN_PARAMETER: Unknown parameter size5 on trimsheet_3.",
+      "UNKNOWN_PARAMETER: Unknown parameter size6 on trimsheet_3.",
+      "UNKNOWN_PARAMETER: Unknown parameter size1 on trimsheet_4.",
+      "UNKNOWN_PARAMETER: Unknown parameter size2 on trimsheet_4.",
+      "UNKNOWN_PARAMETER: Unknown parameter size3 on trimsheet_4.",
+      "UNKNOWN_PARAMETER: Unknown parameter size4 on trimsheet_4.",
+      "UNKNOWN_PARAMETER: Unknown parameter size5 on trimsheet_4.",
+      "UNKNOWN_PARAMETER: Unknown parameter size6 on trimsheet_4."
+    ]
+  }
+]
