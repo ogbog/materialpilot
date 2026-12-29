@@ -1,0 +1,94 @@
+{
+	"name": "tk_add_detail",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"amount": 0.01,
+		"center": 0
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Add Detail to Height",
+		"kit": "tk_add_detail",
+		"group": "height",
+		"tags": [
+			"height",
+			"detail",
+			"noise"
+		],
+		"shortdesc": "Add Detail to Height",
+		"longdesc": "Adds grain, dents or a coat's thickness to the height, optionally only inside a mask.",
+		"global": "",
+		"instance": "",
+		"code": "",
+		"inputs": [
+			{
+				"name": "h",
+				"label": "",
+				"type": "f",
+				"default": "0.5",
+				"shortdesc": "Height so far",
+				"longdesc": "Height so far. 0.5 is the sheet's zero plane."
+			},
+			{
+				"name": "detail",
+				"label": "",
+				"type": "f",
+				"default": "0.5",
+				"shortdesc": "Detail to add",
+				"longdesc": "Detail to add. 0.5 leaves the height unchanged."
+			},
+			{
+				"name": "mask",
+				"label": "",
+				"type": "f",
+				"default": "1.0",
+				"shortdesc": "Where to add it",
+				"longdesc": "Where to add it."
+			}
+		],
+		"outputs": [
+			{
+				"type": "f",
+				"f": "$h($uv)+$amount*$mask($uv)*($detail($uv)-0.5*(1.0-$center))",
+				"shortdesc": "Height",
+				"longdesc": "Height with the detail."
+			}
+		],
+		"parameters": [
+			{
+				"name": "amount",
+				"label": "Amount",
+				"type": "float",
+				"default": 0.01,
+				"min": -1,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Amount",
+				"longdesc": "Strength."
+			},
+			{
+				"name": "center",
+				"label": "Detail zero",
+				"type": "enum",
+				"default": 0,
+				"shortdesc": "Detail zero",
+				"longdesc": "Whether 0.5 or 0 means no change. Options by index: 0=Around 0.5, 1=From 0.",
+				"values": [
+					{
+						"name": "Around 0.5",
+						"value": "0.0"
+					},
+					{
+						"name": "From 0",
+						"value": "1.0"
+					}
+				]
+			}
+		]
+	}
+}

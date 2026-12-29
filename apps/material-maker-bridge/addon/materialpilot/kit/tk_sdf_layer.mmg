@@ -1,0 +1,197 @@
+{
+	"name": "tk_sdf_layer",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"op": 0,
+		"amount": 0.1,
+		"bevel": 0.002,
+		"profile": 0,
+		"offset": 0,
+		"line": 0.001,
+		"variation": 0
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "SDF Layer",
+		"kit": "tk_sdf_layer",
+		"group": "height",
+		"tags": [
+			"sdf",
+			"height",
+			"bevel",
+			"boolean",
+			"stack"
+		],
+		"shortdesc": "SDF Layer",
+		"longdesc": "One modelling step: raises, cuts or engraves an SDF shape into the height with an exact bevel. Chain these left to right like a modifier stack. No blur, so edges stay sharp at 4K and 8K.",
+		"global": "float tk_sdf_layer__aa(float d) { return clamp(0.5-d*2048.0, 0.0, 1.0); }\nfloat tk_sdf_layer__prof(float x, float p) {\n\tx = clamp(x, 0.0, 1.0); if (p < 0.5) return x; if (p < 1.5) return sqrt(max(0.0, 1.0-(1.0-x)*(1.0-x)));\n\tif (p < 2.5) return 1.0-sqrt(max(0.0, 1.0-x*x)); if (p < 3.5) return x*x*(3.0-2.0*x); return 0.5*(clamp(x*3.0, 0.0, 1.0)+clamp(x*3.0-2.0, 0.0, 1.0));\n}\nvec2 tk_sdf_layer__layer(float h, float d, float vary, float op, float am, float bv, float pr, float off, float ln, float vr) {\n\td -= off; float a = am*mix(1.0, vary, vr); if (op > 1.5 && op < 2.5) d = abs(d)-ln;\n\tfloat t = tk_sdf_layer__prof(-d/bv, pr); float m = tk_sdf_layer__aa(d);\n\tif (op < 0.5) return vec2(h+a*t, m); if (op < 2.5) return vec2(h-a*t, m);\n\tif (op < 3.5) return vec2(max(h, mix(h, a, t)), m); return vec2(min(h, mix(h, a, t)), m);\n}",
+		"instance": "",
+		"code": "vec2 $(name_uv)_r = tk_sdf_layer__layer($h($uv), $sdf($uv), $vary($uv), $op, $amount, $bevel, $profile, $offset, $line, $variation);",
+		"inputs": [
+			{
+				"name": "h",
+				"label": "",
+				"type": "f",
+				"default": "0.5",
+				"shortdesc": "Height so far",
+				"longdesc": "Height so far. 0.5 is the sheet's zero plane."
+			},
+			{
+				"name": "sdf",
+				"label": "",
+				"type": "sdf2d",
+				"default": "length($uv-vec2(0.5))-0.3",
+				"shortdesc": "Shape to apply",
+				"longdesc": "Shape to apply."
+			},
+			{
+				"name": "vary",
+				"label": "",
+				"type": "f",
+				"default": "0.5",
+				"shortdesc": "Optional random per cell, used by Height variation",
+				"longdesc": "Optional random per cell, used by Height variation."
+			}
+		],
+		"outputs": [
+			{
+				"type": "f",
+				"f": "$(name_uv)_r.x",
+				"shortdesc": "Height",
+				"longdesc": "Height after this step."
+			},
+			{
+				"type": "f",
+				"f": "$(name_uv)_r.y",
+				"shortdesc": "Mask",
+				"longdesc": "Anti-aliased mask of the shape."
+			}
+		],
+		"parameters": [
+			{
+				"name": "op",
+				"label": "Operation",
+				"type": "enum",
+				"default": 0,
+				"shortdesc": "Operation",
+				"longdesc": "How the shape changes the height. Options by index: 0=Raise, 1=Cut, 2=Engrave outline, 3=Raise to level, 4=Cut to level.",
+				"values": [
+					{
+						"name": "Raise",
+						"value": "0.0"
+					},
+					{
+						"name": "Cut",
+						"value": "1.0"
+					},
+					{
+						"name": "Engrave outline",
+						"value": "2.0"
+					},
+					{
+						"name": "Raise to level",
+						"value": "3.0"
+					},
+					{
+						"name": "Cut to level",
+						"value": "4.0"
+					}
+				]
+			},
+			{
+				"name": "amount",
+				"label": "Amount",
+				"type": "float",
+				"default": 0.1,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Amount",
+				"longdesc": "Height change; for the level operations, the absolute height."
+			},
+			{
+				"name": "bevel",
+				"label": "Bevel width",
+				"type": "float",
+				"default": 0.002,
+				"min": 0.0002,
+				"max": 0.2,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Bevel width",
+				"longdesc": "Bevel width in sheet UV, measured inward from the shape edge."
+			},
+			{
+				"name": "profile",
+				"label": "Bevel profile",
+				"type": "enum",
+				"default": 0,
+				"shortdesc": "Bevel profile",
+				"longdesc": "Cross-section of the bevel. Options by index: 0=Chamfer, 1=Round, 2=Cove, 3=Smooth, 4=Double step.",
+				"values": [
+					{
+						"name": "Chamfer",
+						"value": "0.0"
+					},
+					{
+						"name": "Round",
+						"value": "1.0"
+					},
+					{
+						"name": "Cove",
+						"value": "2.0"
+					},
+					{
+						"name": "Smooth",
+						"value": "3.0"
+					},
+					{
+						"name": "Double step",
+						"value": "4.0"
+					}
+				]
+			},
+			{
+				"name": "offset",
+				"label": "Grow",
+				"type": "float",
+				"default": 0,
+				"min": -0.1,
+				"max": 0.1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Grow",
+				"longdesc": "Grows or shrinks the shape before applying it."
+			},
+			{
+				"name": "line",
+				"label": "Outline width",
+				"type": "float",
+				"default": 0.001,
+				"min": 0.0002,
+				"max": 0.05,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Outline width",
+				"longdesc": "Groove half width for Engrave outline."
+			},
+			{
+				"name": "variation",
+				"label": "Height variation",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Height variation",
+				"longdesc": "How much the random per cell input scales the amount."
+			}
+		]
+	}
+}

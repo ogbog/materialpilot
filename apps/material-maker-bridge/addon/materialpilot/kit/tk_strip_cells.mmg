@@ -1,0 +1,121 @@
+{
+	"name": "tk_strip_cells",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"y0": 0,
+		"y1": 1,
+		"cols": 8,
+		"rows": 1,
+		"stagger": 0,
+		"rng": 1
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Strip Cells",
+		"kit": "tk_strip_cells",
+		"group": "layout",
+		"tags": [
+			"trim",
+			"layout",
+			"grid"
+		],
+		"shortdesc": "Strip Cells",
+		"longdesc": "Splits a horizontal strip into an even grid of cells that tiles in U. Feed the cells into Shape in Cells, Glyphs in Cells or Place SDF.",
+		"global": "float tk_strip_cells__h(vec2 p) { vec3 q = fract(vec3(p.xyx)*0.1031); q += dot(q, q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nfloat tk_strip_cells__h3(vec2 p, float s) { return tk_strip_cells__h(p+vec2(s*17.31+3.7, s*7.93+11.1)); }\nfloat tk_strip_cells__cell_id(vec4 c, float s) { return tk_strip_cells__h3(floor(c.xy*4096.0+0.5), s); }\nvec4 tk_strip_cells__strip_cells(vec2 uv, float y0, float y1, float cols, float rows, float st) {\n\tfloat v = (uv.y-y0)/(y1-y0); float r = clamp(floor(v*rows), 0.0, rows-1.0);\n\tfloat o = mod(r, 2.0)*st; float cx = floor(uv.x*cols-o);\n\treturn vec4(fract((cx+0.5+o)/cols), y0+(r+0.5)/rows*(y1-y0), 0.5/cols, 0.5*(y1-y0)/rows);\n}",
+		"instance": "",
+		"code": "vec4 $(name_uv)_c = tk_strip_cells__strip_cells($uv, $y0, $y1, $cols, $rows, $stagger);",
+		"inputs": [],
+		"outputs": [
+			{
+				"type": "rgba",
+				"rgba": "$(name_uv)_c",
+				"shortdesc": "Cells",
+				"longdesc": "Cell under the pixel: centre XY and half size XY, in sheet UV."
+			},
+			{
+				"type": "f",
+				"f": "($uv.y < $y0 || $uv.y > $y1) ? 0.5 : tk_strip_cells__cell_id($(name_uv)_c, $rng)",
+				"shortdesc": "Random per cell",
+				"longdesc": "A stable random value per cell."
+			}
+		],
+		"parameters": [
+			{
+				"name": "y0",
+				"label": "Top V",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Top V",
+				"longdesc": "Top edge of the region in sheet V (0 = top of sheet)."
+			},
+			{
+				"name": "y1",
+				"label": "Bottom V",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Bottom V",
+				"longdesc": "Bottom edge of the region in sheet V."
+			},
+			{
+				"name": "cols",
+				"label": "Columns",
+				"type": "float",
+				"default": 8,
+				"min": 1,
+				"max": 256,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Columns",
+				"longdesc": "Cells across the full sheet width (integer keeps U tiling)."
+			},
+			{
+				"name": "rows",
+				"label": "Rows",
+				"type": "float",
+				"default": 1,
+				"min": 1,
+				"max": 128,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Rows",
+				"longdesc": "Cells down the region."
+			},
+			{
+				"name": "stagger",
+				"label": "Row stagger",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Row stagger",
+				"longdesc": "Offsets every second row by this fraction of a cell."
+			},
+			{
+				"name": "rng",
+				"label": "Seed",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 100,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Seed",
+				"longdesc": "Layout seed. Link several nodes to one control to keep them in register."
+			}
+		]
+	}
+}

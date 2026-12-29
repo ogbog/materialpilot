@@ -143,4 +143,15 @@ describe("PTEX adapter", () => {
       project.nodes[1]?.widgets
     );
   });
+
+  it("recognises Trim Kit shaders and refuses to save them offline", () => {
+    const project = parsePtex(
+      readFileSync(new URL("../../../library/scifi/ptex/biome_atlas.ptex", import.meta.url), "utf8")
+    );
+    const snapshot = ptexToSnapshot(project, "mmpr_kit");
+    const cards = snapshot.nodes.filter((node) => node.typeId === "mm.kit.plant");
+    expect(cards).toHaveLength(21);
+    expect(cards[0]!.metadata.title).toContain("Plant Card");
+    expect(() => snapshotToPtex(snapshot)).toThrow(/Trim Kit/);
+  });
 });

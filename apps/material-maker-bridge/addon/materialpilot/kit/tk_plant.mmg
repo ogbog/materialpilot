@@ -1,0 +1,392 @@
+{
+	"name": "tk_plant",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"x0": 0,
+		"x1": 0.25,
+		"y0": 0,
+		"y1": 0.5,
+		"form": 0,
+		"leaf": 0,
+		"count": 14,
+		"stems": 1,
+		"size": 0.35,
+		"width": 0.3,
+		"angle": 55,
+		"bend": 0.1,
+		"droop": 0.15,
+		"chaos": 0.3,
+		"stem": 0.006,
+		"color": {
+			"r": 0.498039,
+			"g": 0.580392,
+			"b": 0.270588,
+			"a": 1
+		},
+		"color2": {
+			"r": 0.301961,
+			"g": 0.384314,
+			"b": 0.192157,
+			"a": 1
+		},
+		"stem_color": {
+			"r": 0.552941,
+			"g": 0.517647,
+			"b": 0.313725,
+			"a": 1
+		},
+		"dead": 0.15,
+		"rng": 1
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Plant Card",
+		"kit": "tk_plant",
+		"group": "foliage",
+		"tags": [
+			"foliage",
+			"leaf",
+			"branch",
+			"alpha",
+			"atlas"
+		],
+		"shortdesc": "Plant Card",
+		"longdesc": "Draws one plant element into a rectangle of an atlas: a leafy branch, fern frond, conifer spray, rosette flower, grass tuft or single leaf. Leaves are distance fields, so colour already bleeds past the silhouette and the alpha stays crisp in mips. Chain cards to fill the atlas.",
+		"global": "float tk_plant__h(vec2 p) { vec3 q = fract(vec3(p.xyx)*0.1031); q += dot(q, q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nfloat tk_plant__h3(vec2 p, float s) { return tk_plant__h(p+vec2(s*17.31+3.7, s*7.93+11.1)); }\nfloat tk_plant__noise(vec2 p, vec2 per, float s) {\n\tvec2 i = floor(p); vec2 f = p-i; f = f*f*f*(f*(f*6.0-15.0)+10.0);\n\tvec2 a = mod(i, per); vec2 b = mod(i+1.0, per);\n\treturn mix(mix(tk_plant__h3(a, s), tk_plant__h3(vec2(b.x, a.y), s), f.x), mix(tk_plant__h3(vec2(a.x, b.y), s), tk_plant__h3(b, s), f.x), f.y);\n}\nfloat tk_plant__fbm(vec2 uv, vec2 sc, int oct, float gain, float s) {\n\tfloat a = 0.5; float r = 0.0; float n = 0.0;\n\tfor (int i = 0; i < oct; ++i) { r += a*tk_plant__noise(uv*sc, sc, s+float(i)*1.7); n += a; a *= gain; sc *= 2.0; }\n\treturn r/n;\n}\nfloat tk_plant__seg(vec2 p, vec2 a, vec2 b) { vec2 pa = p-a; vec2 ba = b-a; return length(pa-ba*clamp(dot(pa, ba)/max(dot(ba, ba), 1e-9), 0.0, 1.0)); }\nvec2 tk_plant__rot(vec2 p, float a) { float c = cos(a); float s = sin(a); return vec2(c*p.x+s*p.y, -s*p.x+c*p.y); }\nfloat tk_plant__leafw(float s, float t) {\n\ts = clamp(s, 0.0, 1.0);\n\tif (t < 0.5) return pow(s, 0.55)*pow(1.0-s, 0.85)*1.75; if (t < 1.5) return sqrt(max(0.0, s*(1.0-s)))*2.0*(1.0-0.25*s);\n\tif (t < 2.5) return pow(s, 0.3)*pow(1.0-s, 0.8)*1.55; if (t < 3.5) return sqrt(max(0.0, s*(1.02-s)))*2.0*(0.76+0.24*cos(s*23.0-1.2))*smoothstep(0.0, 0.12, s+0.02);\n\tif (t < 4.5) { float w = pow(s, 0.5)*pow(1.0-s, 0.8)*1.75; return w*(0.9+0.14*fract(-s*17.0)); }\n\tif (t < 5.5) return pow(s+0.02, 0.35)*pow(1.0-s, 0.65)*1.45*(0.18+0.82*pow(abs(sin(s*56.5)), 0.6));\n\tif (t < 6.5) return smoothstep(0.0, 0.05, s)*smoothstep(1.0, 0.8, s); return pow(s, 0.9)*sqrt(max(0.0, 1.0-s*s*s))*1.35;\n}\nvoid tk_plant__plant(vec2 uv, vec4 r, vec4 sh, vec4 sz, vec4 mv, float stw, vec3 c1, vec3 c2, vec3 cs, float dead, float sd, inout vec3 alb, inout vec4 surf) {\n\tvec2 c = 0.5*(r.xy+r.zw); vec2 hs = 0.5*(r.zw-r.xy); if (abs(uv.x-c.x) > hs.x || abs(uv.y-c.y) > hs.y) return;\n\tfloat H = 2.0*hs.y; vec2 p = vec2(uv.x-c.x, r.w-uv.y)/H; float form = sh.x; float lf = sh.y; float n = sh.z; float ns = form > 0.5 && form < 1.5 || form > 2.5 && form < 3.5 ? sh.w : 1.0; float asp = hs.x/H;\n\tfloat pad = 0.03; float bd = 1.0; float z = -1.0; vec4 L = vec4(0.0); float above = 1.0; bool hit = false; float bid = 0.0; float bw = 1.0;\n\tbool ros = form > 2.5 && form < 3.5; bool gr = form > 3.5 && form < 4.5; bool one = form > 4.5; vec2 org = ros ? vec2(0.0, 0.5) : vec2(0.0, pad); float SL = 1.0-2.0*pad; if (form < 1.5) SL /= 1.0+sz.x*(form < 0.5 ? 0.62 : 0.5); if (one) { org.y = pad+0.13; SL -= 0.13; }\n\tfloat ds = 1.0; float ss = 0.0;\n\tif (!ros && !gr && !one) { float t = clamp((p.y-org.y)/SL, 0.0, 1.0); float x = mv.x*t*t*asp; ds = length(vec2(p.x-x, p.y-clamp(p.y, org.y, org.y+SL*0.93)))-stw*(1.0-0.75*t); ss = t; }\n\tif (one) ds = tk_plant__seg(p, vec2(0.0, pad), vec2(0.0, org.y+0.05))-stw*0.8; if (ros) ds = length(p-org)-stw*5.0;\n\tfor (int j = 0; j < 9; ++j) {\n\t\tif (float(j) >= ns) break; float fj = float(j); vec2 o2 = org; float a2 = 0.0; float l2 = SL;\n\t\tif (form > 0.5 && form < 1.5) {\n\t\t\tfloat t = j == int(ns)-1 ? 0.62 : 0.1+0.62*fj/max(ns-1.0, 1.0); float sg = mod(fj, 2.0) < 0.5 ? 1.0 : -1.0; o2 = vec2(mv.x*t*t*asp, org.y+SL*t); a2 = j == int(ns)-1 ? 0.0 : sg*(1.05-0.4*t); l2 = j == int(ns)-1 ? 0.36 : min(0.5, asp*1.05)*(1.05-0.55*t);\n\t\t\tvec2 q = tk_plant__rot(p-o2, -a2); float dd = tk_plant__seg(q, vec2(0.0), vec2(0.0, l2*0.9))-stw*0.5*(1.0-0.6*clamp(q.y/l2, 0.0, 1.0)); if (dd < ds) { ds = dd; ss = t; }\n\t\t}\n\t\tfor (int k = 0; k < 40; ++k) {\n\t\t\tif (float(k) >= n) break; float fk = float(k); vec2 key = vec2(fk+1.0, fj+3.0); float h1 = tk_plant__h3(key, sd); float h2 = tk_plant__h3(key, sd+1.7); float h3 = tk_plant__h3(key, sd+3.3);\n\t\t\tvec2 o; float a; float len = sz.x*(1.0-0.45*mv.z*h1); float t = 0.5; float bias = 0.0;\n\t\t\tif (ros) { float ring = fj/max(ns, 1.0); a = 6.2831853*(fk+0.5*mod(fj, 2.0))/n+(h2-0.5)*mv.z*0.6; len *= mix(0.45, 1.0, (fj+1.0)/ns); o = org+vec2(sin(a), cos(a))*0.02; t = ring; bias = 1.0-ring; }\n\t\t\telse if (gr) { float u = (fk+0.5)/n*2.0-1.0; o = vec2(u*asp*0.35*(0.4+h3), org.y); a = u*sz.z*0.6+(h2-0.5)*mv.z*0.9; len = sz.x*(1.0-0.55*h1*max(mv.z, 0.35)); bias = h3; }\n\t\t\telse if (one) { o = org; a = mv.x*0.4; len = SL; }\n\t\t\telse {\n\t\t\t\tbool tip = k == int(n)-1; float pr = floor(fk*0.5); float np = max(1.0, floor((n-1.0)*0.5)); t = tip ? 0.92 : (0.1+0.82*(pr+0.35*mod(fk, 2.0)*step(0.01, mv.z))/np); float sg = mod(fk, 2.0) < 0.5 ? 1.0 : -1.0;\n\t\t\t\ta = tip ? 0.0 : sg*(sz.z*(1.08-0.35*t)+(h2-0.5)*mv.z*0.7); float env = form > 1.5 && form < 2.5 ? pow(sin(3.14159265*clamp(t*0.9+0.1, 0.0, 1.0)), 0.8)*1.05 : 1.0-0.4*t; len *= env;\n\t\t\t\tif (form > 0.5 && form < 1.5) { o = o2+tk_plant__rot(vec2(0.0, l2*t), a2); a += a2; } else o = vec2(mv.x*t*t*asp, org.y+SL*t*0.96); if (form < 1.5) len = min(len, 0.9); bias = h3*0.5+t*0.5;\n\t\t\t}\n\t\t\tvec2 q = tk_plant__rot(p-o, -a); float s = q.y/len; if (s < -0.35 || s > 1.35) continue; float cc = clamp(s, 0.0, 1.0); float dr = mv.y*len*cc*cc*(ros ? (h3-0.5)*2.0 : (a < 0.0 ? -1.0 : 1.0)); float x = q.x+dr; float W = 0.5*sz.y*len*(1.0-0.3*mv.z*h2); float w = W*tk_plant__leafw(cc, lf); if (abs(x) > W*1.2+0.12) continue;\n\t\t\tfloat d = abs(x)-w; float ov = max(-s, s-1.0)*len; if (ov > 0.0) d = length(vec2(ov, max(d, 0.0))); else d *= 0.8;\n\t\t\tif (d < 0.0) { float o3 = bias+h1*0.3; if (o3 > z) { if (hit) above = min(above, 1.0); z = o3; hit = true; bd = d; L = vec4(cc, x/max(W, 1e-4), h1, t); bid = h3; bw = w; } }\n\t\t\telse if (!hit && d < bd) { bd = d; L = vec4(cc, x/max(W, 1e-4), h1, t); bid = h3; bw = max(w, 1e-4); }\n\t\t\tif (d > 0.0) above = min(above, d+0.25*(1.0-bias));\n\t\t}\n\t}\n\tbool stem = ds < 0.0 && (!hit || bid < 0.5 || ros) || (!hit && ds < bd); float d = min(hit ? bd : min(bd, 1.0), ds); float ax = abs(L.y); float vein; float hgt; vec3 cl; float tr; float rg;\n\tfloat sv = abs(fract(L.x*9.0-ax*1.6)-0.5)*2.0; if (gr || lf > 5.5 && lf < 6.5) sv = abs(fract(L.y*2.5)-0.5)*2.0; vein = max(smoothstep(0.09, 0.0, ax), smoothstep(0.2, 0.0, 1.0-sv)*(gr ? 0.25 : 0.6)*step(lf, 5.5)); float ew = clamp(-bd/max(bw, 0.002)*2.0, 0.0, 1.0);\n\tcl = mix(c1, c2, clamp(0.5+(L.z-0.5)*(0.6+mv.z)+0.35*(0.5-L.w), 0.0, 1.0)); cl *= 0.94+0.12*tk_plant__noise(uv*vec2(420.0), vec2(420.0), sd); cl = mix(cl, cs, vein*0.35); cl *= mix(0.9, 1.06, sv*(1.0-vein));\n\tfloat br = smoothstep(0.62, 0.95, L.x*0.75+(1.0-ew)*0.35+0.5*(tk_plant__fbm(uv, vec2(48.0), 4, 0.6, sd)-0.5)+0.25*bid)*dead*1.6; cl = mix(cl, vec3(0.43, 0.31, 0.17), clamp(br, 0.0, 0.92));\n\thgt = 0.35+0.3*z*0.6+0.12*sqrt(ew)-0.05*vein+0.03*sv; tr = (0.85-0.5*vein)*(1.0-0.6*br); rg = 0.52+0.18*vein+0.2*br;\n\tif (stem) { float e = clamp(-ds/max(stw, 0.001), 0.0, 1.0); hgt = 0.5+0.2*sqrt(e); cl = cs*(0.75+0.25*tk_plant__noise(vec2(uv.x*600.0, uv.y*90.0), vec2(600.0, 90.0), sd)); tr = 0.05; rg = 0.72; }\n\talb = cl; surf = vec4(hgt, d*H, tr, rg);\n}",
+		"instance": "",
+		"code": "vec3 $(name_uv)_a = $alb($uv); vec4 $(name_uv)_s = $surf($uv);\ntk_plant__plant($uv, vec4($x0, $y0, $x1, $y1), vec4($form, $leaf, $count, $stems), vec4($size, $width, $angle*0.01745329, 0.0), vec4($bend, $droop, $chaos, 0.0), $stem, $color.rgb, $color2.rgb, $stem_color.rgb, $dead, $rng, $(name_uv)_a, $(name_uv)_s);",
+		"inputs": [
+			{
+				"name": "alb",
+				"label": "",
+				"type": "rgb",
+				"default": "vec3(0.25, 0.3, 0.15)",
+				"shortdesc": "Colour of the atlas so far",
+				"longdesc": "Colour of the atlas so far."
+			},
+			{
+				"name": "surf",
+				"label": "",
+				"type": "rgba",
+				"default": "vec4(0.0, 0.1, 0.0, 0.0)",
+				"shortdesc": "Surface data of the atlas so far",
+				"longdesc": "Surface data of the atlas so far."
+			}
+		],
+		"outputs": [
+			{
+				"type": "rgb",
+				"rgb": "$(name_uv)_a",
+				"shortdesc": "Colour",
+				"longdesc": "Leaf colour, extended past the silhouette."
+			},
+			{
+				"type": "rgba",
+				"rgba": "$(name_uv)_s",
+				"shortdesc": "Surface data",
+				"longdesc": "R height, G signed distance to the silhouette, B translucency, A roughness."
+			}
+		],
+		"parameters": [
+			{
+				"name": "x0",
+				"label": "Left U",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Left U",
+				"longdesc": "Left edge of the card."
+			},
+			{
+				"name": "x1",
+				"label": "Right U",
+				"type": "float",
+				"default": 0.25,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Right U",
+				"longdesc": "Right edge."
+			},
+			{
+				"name": "y0",
+				"label": "Top V",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Top V",
+				"longdesc": "Top edge."
+			},
+			{
+				"name": "y1",
+				"label": "Bottom V",
+				"type": "float",
+				"default": 0.5,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Bottom V",
+				"longdesc": "Bottom edge; stems start here."
+			},
+			{
+				"name": "form",
+				"label": "Growth form",
+				"type": "enum",
+				"default": 0,
+				"shortdesc": "Growth form",
+				"longdesc": "How leaves are arranged. Options by index: 0=Leafy branch, 1=Bough, 2=Fern frond, 3=Rosette, 4=Grass tuft, 5=Single leaf.",
+				"values": [
+					{
+						"name": "Leafy branch",
+						"value": "0.0"
+					},
+					{
+						"name": "Bough",
+						"value": "1.0"
+					},
+					{
+						"name": "Fern frond",
+						"value": "2.0"
+					},
+					{
+						"name": "Rosette",
+						"value": "3.0"
+					},
+					{
+						"name": "Grass tuft",
+						"value": "4.0"
+					},
+					{
+						"name": "Single leaf",
+						"value": "5.0"
+					}
+				]
+			},
+			{
+				"name": "leaf",
+				"label": "Leaf shape",
+				"type": "enum",
+				"default": 0,
+				"shortdesc": "Leaf shape",
+				"longdesc": "Outline of each leaf. Options by index: 0=Lance, 1=Oval, 2=Heart, 3=Lobed, 4=Serrated, 5=Pinnate, 6=Needle, 7=Spoon petal.",
+				"values": [
+					{
+						"name": "Lance",
+						"value": "0.0"
+					},
+					{
+						"name": "Oval",
+						"value": "1.0"
+					},
+					{
+						"name": "Heart",
+						"value": "2.0"
+					},
+					{
+						"name": "Lobed",
+						"value": "3.0"
+					},
+					{
+						"name": "Serrated",
+						"value": "4.0"
+					},
+					{
+						"name": "Pinnate",
+						"value": "5.0"
+					},
+					{
+						"name": "Needle",
+						"value": "6.0"
+					},
+					{
+						"name": "Spoon petal",
+						"value": "7.0"
+					}
+				]
+			},
+			{
+				"name": "count",
+				"label": "Leaves",
+				"type": "float",
+				"default": 14,
+				"min": 1,
+				"max": 40,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Leaves",
+				"longdesc": "Leaves per stem."
+			},
+			{
+				"name": "stems",
+				"label": "Side stems",
+				"type": "float",
+				"default": 1,
+				"min": 1,
+				"max": 9,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Side stems",
+				"longdesc": "Side twigs for boughs, rings for rosettes."
+			},
+			{
+				"name": "size",
+				"label": "Leaf length",
+				"type": "float",
+				"default": 0.35,
+				"min": 0.02,
+				"max": 1.2,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Leaf length",
+				"longdesc": "Relative to the card height."
+			},
+			{
+				"name": "width",
+				"label": "Leaf width",
+				"type": "float",
+				"default": 0.3,
+				"min": 0.02,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Leaf width",
+				"longdesc": "Relative to leaf length."
+			},
+			{
+				"name": "angle",
+				"label": "Leaf angle",
+				"type": "float",
+				"default": 55,
+				"min": 0,
+				"max": 120,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Leaf angle",
+				"longdesc": "Degrees away from the stem."
+			},
+			{
+				"name": "bend",
+				"label": "Stem bend",
+				"type": "float",
+				"default": 0.1,
+				"min": -1,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Stem bend",
+				"longdesc": "Sideways curve of the stem."
+			},
+			{
+				"name": "droop",
+				"label": "Leaf droop",
+				"type": "float",
+				"default": 0.15,
+				"min": -1,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Leaf droop",
+				"longdesc": "Curl along each leaf."
+			},
+			{
+				"name": "chaos",
+				"label": "Variation",
+				"type": "float",
+				"default": 0.3,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Variation",
+				"longdesc": "Random size, angle and tone."
+			},
+			{
+				"name": "stem",
+				"label": "Stem width",
+				"type": "float",
+				"default": 0.006,
+				"min": 0,
+				"max": 0.1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Stem width",
+				"longdesc": "Relative to the card height."
+			},
+			{
+				"name": "color",
+				"label": "Young colour",
+				"type": "color",
+				"default": {
+					"r": 0.498039,
+					"g": 0.580392,
+					"b": 0.270588,
+					"a": 1
+				},
+				"shortdesc": "Young colour",
+				"longdesc": "Colour of fresh leaves."
+			},
+			{
+				"name": "color2",
+				"label": "Old colour",
+				"type": "color",
+				"default": {
+					"r": 0.301961,
+					"g": 0.384314,
+					"b": 0.192157,
+					"a": 1
+				},
+				"shortdesc": "Old colour",
+				"longdesc": "Colour of older leaves."
+			},
+			{
+				"name": "stem_color",
+				"label": "Stem / vein colour",
+				"type": "color",
+				"default": {
+					"r": 0.552941,
+					"g": 0.517647,
+					"b": 0.313725,
+					"a": 1
+				},
+				"shortdesc": "Stem / vein colour",
+				"longdesc": "Stem and vein colour."
+			},
+			{
+				"name": "dead",
+				"label": "Browning",
+				"type": "float",
+				"default": 0.15,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Browning",
+				"longdesc": "Dry tips and edges."
+			},
+			{
+				"name": "rng",
+				"label": "Seed",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 100,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Seed",
+				"longdesc": "Random seed."
+			}
+		]
+	}
+}

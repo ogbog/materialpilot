@@ -8,3 +8,4 @@ materialpilot-production-implementation-plan.md
 pnpm-lock.yaml
 *.gd
 
+packages/node-catalog/src/kit.json

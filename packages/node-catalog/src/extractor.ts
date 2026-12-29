@@ -156,8 +156,27 @@ function toParameter(raw: RawParameter, index: number): ParameterDescriptor | un
             ? "integer"
             : rawType === "size"
               ? "integer"
-              : undefined;
+              : rawType === "color"
+                ? "color"
+                : undefined;
   if (!type) return undefined;
+  if (type === "color") {
+    const value = (raw.default ?? {}) as Partial<Record<"r" | "g" | "b" | "a", number>>;
+    return {
+      name,
+      label: raw.label || raw.shortdesc || name,
+      type,
+      default: {
+        kind: "color",
+        r: value.r ?? 0,
+        g: value.g ?? 0,
+        b: value.b ?? 0,
+        a: value.a ?? 1
+      },
+      required: true,
+      description: raw.longdesc ?? raw.shortdesc ?? ""
+    };
+  }
   const candidateDefault = raw.default ?? (type === "boolean" ? false : 0);
   const defaultValue = (
     type === "boolean"
@@ -242,6 +261,26 @@ export type ExtractOptions = {
   /** Earliest supported release, used for nodes found in the baseline. Defaults to "1.7". */
   baselineVersion?: string;
 };
+
+/** Descriptors for the Trim Kit templates shipped with the native bridge. */
+export async function extractKitCatalog(directory: string): Promise<NodeTypeDescriptor[]> {
+  const descriptors = await extractMmgCatalog(directory, { materialMakerVersion: "1.7" });
+  return Promise.all(
+    descriptors.map(async (descriptor) => {
+      const raw = JSON.parse(
+        await readFile(join(directory, `${descriptor.nativeId}.mmg`), "utf8")
+      ) as {
+        shader_model: { group: string; tags: string[] };
+      };
+      return {
+        ...descriptor,
+        typeId: `mm.kit.${descriptor.nativeId.replace(/^tk_/, "").replaceAll("_", "-")}`,
+        category: `trim-kit/${raw.shader_model.group}`,
+        semanticTags: ["trim-kit", ...raw.shader_model.tags]
+      };
+    })
+  );
+}
 
 export async function listMmgNativeIds(directory: string): Promise<Set<string>> {
   return new Set((await walk(directory)).map((file) => basename(file, ".mmg")));

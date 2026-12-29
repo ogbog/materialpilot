@@ -1,0 +1,212 @@
+{
+	"name": "tk_cell_shape",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"shape": 1,
+		"inset": 0.002,
+		"corner": 0.004,
+		"pitch": 0.012,
+		"fill": 0.5,
+		"keep": 1,
+		"min_size": 0,
+		"pick": 1
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Shape in Cells",
+		"kit": "tk_cell_shape",
+		"group": "sdf",
+		"tags": [
+			"sdf",
+			"panel",
+			"vent",
+			"bolt",
+			"greeble"
+		],
+		"shortdesc": "Shape in Cells",
+		"longdesc": "Draws one kind of hard-surface shape inside every cell as an exact signed distance field. Sizes are absolute, so shapes never stretch with the cell.",
+		"global": "float tk_cell_shape__h(vec2 p) { vec3 q = fract(vec3(p.xyx)*0.1031); q += dot(q, q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nfloat tk_cell_shape__h3(vec2 p, float s) { return tk_cell_shape__h(p+vec2(s*17.31+3.7, s*7.93+11.1)); }\nfloat tk_cell_shape__wrap(float x) { return x-floor(x+0.5); }\nfloat tk_cell_shape__box(vec2 p, vec2 b) { vec2 d = abs(p)-b; return length(max(d, vec2(0.0)))+min(max(d.x, d.y), 0.0); }\nfloat tk_cell_shape__rbox(vec2 p, vec2 b, float r) { r = min(r, min(b.x, b.y)); return tk_cell_shape__box(p, b-vec2(r))-r; }\nfloat tk_cell_shape__cbox(vec2 p, vec2 b, float c) { c = min(c, min(b.x, b.y)); vec2 q = abs(p); return max(tk_cell_shape__box(p, b), (q.x+q.y-(b.x+b.y-c))*0.70710678); }\nfloat tk_cell_shape__seg(vec2 p, vec2 a, vec2 b) { vec2 pa = p-a; vec2 ba = b-a; return length(pa-ba*clamp(dot(pa, ba)/max(dot(ba, ba), 1e-9), 0.0, 1.0)); }\nvec2 tk_cell_shape__cell_p(vec2 uv, vec4 c) { return vec2(tk_cell_shape__wrap(uv.x-c.x), uv.y-c.y); }\nfloat tk_cell_shape__cell_id(vec4 c, float s) { return tk_cell_shape__h3(floor(c.xy*4096.0+0.5), s); }\nfloat tk_cell_shape__rep(float x, float half_len, float pitch) { float n = max(floor(2.0*half_len/pitch), 1.0); float w = 2.0*half_len/n; float k = clamp(floor((x+half_len)/w), 0.0, n-1.0); return x+half_len-(k+0.5)*w; }\nfloat tk_cell_shape__cell_shape(vec2 uv, vec4 c, float t, float inset, float r, float pitch, float fill, float keep, float mn, float pick) {\n\tvec2 p = tk_cell_shape__cell_p(uv, c); vec2 b = c.zw-vec2(inset); if (c.z > 0.499) b.x = 8.0; float m = min(b.x, b.y); float o = min(c.z, c.w);\n\tif (m <= 0.0 || 2.0*o < mn || tk_cell_shape__cell_id(c, pick+31.0) > keep) return 0.05+max(0.0, -m);\n\tvec2 q = p; vec2 bb = b; if (b.y > b.x) { q = p.yx; bb = b.yx; }\n\tif (t < 0.5) return tk_cell_shape__box(p, b);\n\tif (t < 1.5) return tk_cell_shape__rbox(p, b, r);\n\tif (t < 2.5) return tk_cell_shape__cbox(p, b, r);\n\tif (t < 3.5) return length(abs(p)-b)-r;\n\tif (t < 4.5) { float w = min(pitch, 2.0*bb.x); float x = tk_cell_shape__rep(q.x, bb.x, w); float h = 0.5*w*fill; return tk_cell_shape__rbox(vec2(x, q.y), vec2(h, bb.y), h); }\n\tif (t < 5.5) return length(p)-m*fill;\n\tif (t < 6.5) { vec2 a = abs(p); return max(a.x*0.8660254+a.y*0.5, a.y)-m*fill; }\n\tif (t < 7.5) return abs(length(p)-m*fill)-r;\n\tif (t < 8.5) { float x = tk_cell_shape__wrap((q.x+abs(q.y))/pitch)*pitch*0.70710678; return max(abs(x)-0.5*pitch*fill*0.70710678, tk_cell_shape__box(q, bb)); }\n\tif (t < 9.5) { vec2 a = abs(p); return max(min(tk_cell_shape__seg(a, vec2(0.0), b), tk_cell_shape__box(p, vec2(m*fill*0.4)))-r, tk_cell_shape__box(p, b)); }\n\tif (t < 10.5) { float x = tk_cell_shape__wrap((q.x+q.y)/pitch)*pitch*0.70710678; return max(abs(x)-0.5*pitch*fill*0.70710678, tk_cell_shape__box(q, bb)); }\n\tif (t < 11.5) { float d = tk_cell_shape__cbox(p, b, r); float s = tk_cell_shape__h3(floor(c.xy*4096.0), pick) < 0.5 ? -1.0 : 1.0; return max(d, -tk_cell_shape__cbox(q-vec2(bb.x*0.35*s, bb.y*s), vec2(bb.x*fill*0.6, r*1.5), r)); }\n\tif (t < 12.5) { float dx = length(vec2(tk_cell_shape__rep(p.x, b.x, pitch), abs(p.y)-b.y)); float dy = length(vec2(abs(p.x)-b.x, tk_cell_shape__rep(p.y, b.y, pitch))); return min(dx, dy)-r; }\n\tvec2 a = abs(p); float hx = tk_cell_shape__box(vec2(tk_cell_shape__rep(p.x, b.x, pitch), a.y-b.y), vec2(0.5*pitch*fill-r, 0.0))-r; float hy = tk_cell_shape__box(vec2(a.x-b.x, tk_cell_shape__rep(p.y, b.y, pitch)), vec2(0.0, 0.5*pitch*fill-r))-r; return min(hx, hy);\n}",
+		"instance": "",
+		"code": "vec4 $(name_uv)_c = $cells($uv);",
+		"inputs": [
+			{
+				"name": "cells",
+				"label": "",
+				"type": "rgba",
+				"default": "vec4(0.5, 0.5, 0.5, 0.5)",
+				"shortdesc": "Cells from Strip Cells or Panel Cells",
+				"longdesc": "Cells from Strip Cells or Panel Cells."
+			}
+		],
+		"outputs": [
+			{
+				"type": "sdf2d",
+				"sdf2d": "tk_cell_shape__cell_shape($uv, $(name_uv)_c, $shape, $inset, $corner, $pitch, $fill, $keep, $min_size, $pick)",
+				"shortdesc": "Shape SDF",
+				"longdesc": "Signed distance, in sheet UV units."
+			},
+			{
+				"type": "f",
+				"f": "tk_cell_shape__cell_id($(name_uv)_c, $pick+3.0)",
+				"shortdesc": "Random per cell",
+				"longdesc": "A stable random value per cell."
+			}
+		],
+		"parameters": [
+			{
+				"name": "shape",
+				"label": "Shape",
+				"type": "enum",
+				"default": 1,
+				"shortdesc": "Shape",
+				"longdesc": "What to draw in each cell. Options by index: 0=Rectangle, 1=Rounded panel, 2=Chamfered panel, 3=Corner bolts, 4=Vent slots, 5=Circle, 6=Hexagon, 7=Ring, 8=Chevrons, 9=Cross brace, 10=Slanted bars, 11=Notched panel, 12=Edge bolts, 13=Stitches.",
+				"values": [
+					{
+						"name": "Rectangle",
+						"value": "0.0"
+					},
+					{
+						"name": "Rounded panel",
+						"value": "1.0"
+					},
+					{
+						"name": "Chamfered panel",
+						"value": "2.0"
+					},
+					{
+						"name": "Corner bolts",
+						"value": "3.0"
+					},
+					{
+						"name": "Vent slots",
+						"value": "4.0"
+					},
+					{
+						"name": "Circle",
+						"value": "5.0"
+					},
+					{
+						"name": "Hexagon",
+						"value": "6.0"
+					},
+					{
+						"name": "Ring",
+						"value": "7.0"
+					},
+					{
+						"name": "Chevrons",
+						"value": "8.0"
+					},
+					{
+						"name": "Cross brace",
+						"value": "9.0"
+					},
+					{
+						"name": "Slanted bars",
+						"value": "10.0"
+					},
+					{
+						"name": "Notched panel",
+						"value": "11.0"
+					},
+					{
+						"name": "Edge bolts",
+						"value": "12.0"
+					},
+					{
+						"name": "Stitches",
+						"value": "13.0"
+					}
+				]
+			},
+			{
+				"name": "inset",
+				"label": "Inset",
+				"type": "float",
+				"default": 0.002,
+				"min": -0.05,
+				"max": 0.2,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Inset",
+				"longdesc": "Gap between the cell border and the shape."
+			},
+			{
+				"name": "corner",
+				"label": "Corner / radius",
+				"type": "float",
+				"default": 0.004,
+				"min": 0,
+				"max": 0.2,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Corner / radius",
+				"longdesc": "Corner radius, chamfer size, bolt radius or ring thickness."
+			},
+			{
+				"name": "pitch",
+				"label": "Pitch",
+				"type": "float",
+				"default": 0.012,
+				"min": 0.001,
+				"max": 0.2,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Pitch",
+				"longdesc": "Spacing for slots, bars, chevrons, stitches and edge bolts."
+			},
+			{
+				"name": "fill",
+				"label": "Fill",
+				"type": "float",
+				"default": 0.5,
+				"min": 0.02,
+				"max": 0.98,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Fill",
+				"longdesc": "Solid fraction of each pitch, or relative size of single shapes."
+			},
+			{
+				"name": "keep",
+				"label": "Keep",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Keep",
+				"longdesc": "Fraction of the cells that get the shape."
+			},
+			{
+				"name": "min_size",
+				"label": "Min cell size",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 0.3,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Min cell size",
+				"longdesc": "Skips cells whose short side is smaller than this."
+			},
+			{
+				"name": "pick",
+				"label": "Pick seed",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 100,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Pick seed",
+				"longdesc": "Which cells are kept."
+			}
+		]
+	}
+}

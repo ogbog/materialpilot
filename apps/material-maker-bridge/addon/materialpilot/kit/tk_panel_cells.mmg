@@ -1,0 +1,175 @@
+{
+	"name": "tk_panel_cells",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"y0": 0,
+		"y1": 1,
+		"cols": 2,
+		"rows": 1,
+		"depth": 4,
+		"chance": 0.8,
+		"snap": 64,
+		"smallest": 0.03,
+		"largest": 0.25,
+		"rng": 1
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Panel Cells",
+		"kit": "tk_panel_cells",
+		"group": "layout",
+		"tags": [
+			"trim",
+			"layout",
+			"panels",
+			"greeble",
+			"bsp"
+		],
+		"shortdesc": "Panel Cells",
+		"longdesc": "Recursively splits a region into irregular rectangles, like hull plating. Always cuts the longer side and snaps to a design grid, so panels read as engineered instead of random.",
+		"global": "float tk_panel_cells__h(vec2 p) { vec3 q = fract(vec3(p.xyx)*0.1031); q += dot(q, q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nfloat tk_panel_cells__h3(vec2 p, float s) { return tk_panel_cells__h(p+vec2(s*17.31+3.7, s*7.93+11.1)); }\nfloat tk_panel_cells__cell_id(vec4 c, float s) { return tk_panel_cells__h3(floor(c.xy*4096.0+0.5), s); }\nvec4 tk_panel_cells__panel_cells(vec2 uv, float y0, float y1, float cols, float rows, float depth, float ch, float snap, float mn, float mx, float sd) {\n\tvec2 p = vec2(fract(uv.x), clamp(uv.y, y0+1e-5, y1-1e-5)); vec2 n = vec2(1.0/cols, (y1-y0)/rows);\n\tvec2 g = floor((p-vec2(0.0, y0))/n); vec2 lo = vec2(0.0, y0)+g*n; vec2 hi = lo+n;\n\tfor (int k = 0; k < 9; ++k) {\n\t\tif (float(k) >= depth) break;\n\t\tvec2 key = floor((lo+hi)*2048.0+0.5); float s = sd+float(k)*3.1; vec2 sz = hi-lo;\n\t\tif (max(sz.x, sz.y) <= mx && tk_panel_cells__h3(key, s) > ch) break;\n\t\tbool vx = sz.x*(0.75+0.5*tk_panel_cells__h3(key, s+0.7)) > sz.y;\n\t\tfloat a = vx ? lo.x : lo.y; float b = vx ? hi.x : hi.y;\n\t\tfloat m = floor(mix(a, b, 0.25+0.5*tk_panel_cells__h3(key, s+1.3))*snap+0.5)/snap;\n\t\tif (m-a < mn || b-m < mn) { m = 0.5*(a+b); if (m-a < mn) break; }\n\t\tif (vx) { if (p.x < m) hi.x = m; else lo.x = m; } else { if (p.y < m) hi.y = m; else lo.y = m; }\n\t}\n\treturn vec4(0.5*(lo+hi), 0.5*(hi-lo));\n}",
+		"instance": "",
+		"code": "vec4 $(name_uv)_c = tk_panel_cells__panel_cells($uv, $y0, $y1, $cols, $rows, $depth, $chance, $snap, $smallest, $largest, $rng);",
+		"inputs": [],
+		"outputs": [
+			{
+				"type": "rgba",
+				"rgba": "$(name_uv)_c",
+				"shortdesc": "Cells",
+				"longdesc": "Cell under the pixel: centre XY and half size XY, in sheet UV."
+			},
+			{
+				"type": "f",
+				"f": "($uv.y < $y0 || $uv.y > $y1) ? 0.5 : tk_panel_cells__cell_id($(name_uv)_c, $rng)",
+				"shortdesc": "Random per cell",
+				"longdesc": "A stable random value per panel."
+			}
+		],
+		"parameters": [
+			{
+				"name": "y0",
+				"label": "Top V",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Top V",
+				"longdesc": "Top edge of the region in sheet V (0 = top of sheet)."
+			},
+			{
+				"name": "y1",
+				"label": "Bottom V",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Bottom V",
+				"longdesc": "Bottom edge of the region in sheet V."
+			},
+			{
+				"name": "cols",
+				"label": "Start columns",
+				"type": "float",
+				"default": 2,
+				"min": 1,
+				"max": 32,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Start columns",
+				"longdesc": "Regular columns before splitting."
+			},
+			{
+				"name": "rows",
+				"label": "Start rows",
+				"type": "float",
+				"default": 1,
+				"min": 1,
+				"max": 32,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Start rows",
+				"longdesc": "Regular rows before splitting."
+			},
+			{
+				"name": "depth",
+				"label": "Split depth",
+				"type": "float",
+				"default": 4,
+				"min": 0,
+				"max": 9,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Split depth",
+				"longdesc": "How many times each cell may split."
+			},
+			{
+				"name": "chance",
+				"label": "Split chance",
+				"type": "float",
+				"default": 0.8,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Split chance",
+				"longdesc": "Chance that a cell keeps splitting at each level."
+			},
+			{
+				"name": "snap",
+				"label": "Design grid",
+				"type": "float",
+				"default": 64,
+				"min": 4,
+				"max": 512,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Design grid",
+				"longdesc": "Cuts snap to this many lines across the sheet."
+			},
+			{
+				"name": "smallest",
+				"label": "Smallest side",
+				"type": "float",
+				"default": 0.03,
+				"min": 0.002,
+				"max": 0.5,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Smallest side",
+				"longdesc": "Cells never get narrower than this."
+			},
+			{
+				"name": "largest",
+				"label": "Largest side",
+				"type": "float",
+				"default": 0.25,
+				"min": 0.01,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Largest side",
+				"longdesc": "Cells longer than this always split again."
+			},
+			{
+				"name": "rng",
+				"label": "Seed",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 100,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Seed",
+				"longdesc": "Layout seed. Link several nodes to one control to keep them in register."
+			}
+		]
+	}
+}

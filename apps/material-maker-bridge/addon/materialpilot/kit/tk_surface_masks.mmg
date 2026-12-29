@@ -1,0 +1,101 @@
+{
+	"name": "tk_surface_masks",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"relief": 0.04,
+		"edge_width": 0.0012,
+		"ao_radius": 0.02,
+		"ao_strength": 1
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Surface Masks",
+		"kit": "tk_surface_masks",
+		"group": "surface",
+		"tags": [
+			"mask",
+			"curvature",
+			"ao",
+			"cavity",
+			"wear"
+		],
+		"shortdesc": "Surface Masks",
+		"longdesc": "Reads a buffered height once and returns every mask the finish needs: exposed edges, cavities, ambient occlusion and broad edge falloff. Relief aware, so results do not change with height scale. Buffer the output.",
+		"global": "",
+		"instance": "vec4 $(name)_masks(vec2 uv, float rl, float ew, float ar, float as) {\n\tfloat c = $h(uv); float s1 = 0.0; float s2 = 0.0; float occ = 0.0;\n\tfor (int k = 0; k < 12; ++k) {\n\t\tfloat a = 6.2831853*(float(k)+0.5)/12.0; vec2 d = vec2(cos(a), sin(a));\n\t\ts1 += $h(uv+d*ew); s2 += $h(uv+d*ew*4.0); float hz = 0.0;\n\t\tfor (int j = 1; j <= 5; ++j) { float t = float(j)/5.0; float r = ar*t*t; vec2 q = uv+d*r; if (q.y < 0.0 || q.y > 1.0) break; float dh = ($h(q)-c)*rl; hz = max(hz, dh/sqrt(dh*dh+r*r)*(1.0-0.7*t*t)); }\n\t\tocc += hz;\n\t}\n\tfloat c1 = (c-s1/12.0)*rl/ew; float c2 = (c-s2/12.0)*rl/(ew*4.0);\n\tfloat edge = clamp(max(c1, c2*0.8)*3.0, 0.0, 1.0); float cav = clamp(max(-c1, -c2)*3.0, 0.0, 1.0);\n\treturn vec4(edge, cav, clamp(1.0-as*occ/12.0*1.6, 0.0, 1.0), clamp(0.5+c2*2.0, 0.0, 1.0));\n}",
+		"code": "vec4 $(name_uv)_m = $(name)_masks($uv, $relief, $edge_width, $ao_radius, $ao_strength);",
+		"inputs": [
+			{
+				"name": "h",
+				"label": "",
+				"type": "f",
+				"default": "0.5",
+				"shortdesc": "Buffered height (32 bit buffer recommended)",
+				"longdesc": "Buffered height (32 bit buffer recommended).",
+				"function": true
+			}
+		],
+		"outputs": [
+			{
+				"type": "rgba",
+				"rgba": "$(name_uv)_m",
+				"shortdesc": "Masks",
+				"longdesc": "R exposed edges, G cavities, B ambient occlusion, A broad curvature."
+			}
+		],
+		"parameters": [
+			{
+				"name": "relief",
+				"label": "Relief",
+				"type": "float",
+				"default": 0.04,
+				"min": 0.001,
+				"max": 0.5,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Relief",
+				"longdesc": "Real depth of the full 0..1 height range as a fraction of the sheet width. Use one value for the whole material."
+			},
+			{
+				"name": "edge_width",
+				"label": "Edge width",
+				"type": "float",
+				"default": 0.0012,
+				"min": 0.0002,
+				"max": 0.02,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Edge width",
+				"longdesc": "Radius used to find exposed edges, in sheet UV."
+			},
+			{
+				"name": "ao_radius",
+				"label": "AO radius",
+				"type": "float",
+				"default": 0.02,
+				"min": 0.001,
+				"max": 0.2,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "AO radius",
+				"longdesc": "Occlusion search radius in sheet UV."
+			},
+			{
+				"name": "ao_strength",
+				"label": "AO strength",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 3,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "AO strength",
+				"longdesc": "Multiplies the occlusion."
+			}
+		]
+	}
+}

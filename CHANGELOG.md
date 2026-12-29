@@ -6,6 +6,12 @@ All notable changes use Keep a Changelog conventions.
 
 ### Added
 
+- Trim Kit: 23 reviewed shader nodes (`mm.kit.*`) for SDF hard-surface trims and plant atlases. The
+  bridge resolves them by id only, so custom shader writes stay disabled. See
+  `docs/user/trim-kit.md` and ADR 0005.
+- `mm.workflow.buffer` descriptor, colour parameters in the catalog, and readable node titles from
+  `displayName` in the native bridge.
+- `library/scifi`: eight 4K trim sheets and atlases built through the MCP, with a map checker.
 - Published as **Material Maker MCP** (`material-maker-mcp` on npm,
   `io.github.ogbog/material-maker-mcp` in the MCP registry), a fork of MaterialPilot. One bundled
   package ships the server and the native bridge addon; `pnpm build:npm` builds it and CI packs it.
@@ -42,6 +48,8 @@ All notable changes use Keep a Changelog conventions.
 
 ### Fixed
 
+- Validator no longer reports a mismatch for rgba or color wired into grayscale; Material Maker
+  converts these itself.
 - The bridge now reports the real Material Maker release from `application/config/actual_release`
   instead of always falling back to "1.7".
 - The catalog extractor tolerates trailing commas, which Godot accepts and 1.8's

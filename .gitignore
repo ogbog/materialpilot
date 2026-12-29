@@ -16,3 +16,7 @@ packaging/npm/addon/
 packaging/npm/LICENSE
 packaging/npm/NOTICE
 *.tgz
+
+# Material Maker autosaves
+*.mmcr
+__pycache__/

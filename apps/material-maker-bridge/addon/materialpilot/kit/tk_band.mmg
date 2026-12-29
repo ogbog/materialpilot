@@ -1,0 +1,89 @@
+{
+	"name": "tk_band",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"y0": 0,
+		"y1": 1,
+		"inset": 0
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Strip Band",
+		"kit": "tk_band",
+		"group": "layout",
+		"tags": [
+			"trim",
+			"mask",
+			"sdf",
+			"strip"
+		],
+		"shortdesc": "Strip Band",
+		"longdesc": "The strip itself as a signed distance band between two V positions. Use it to intersect shapes with a strip or as a material mask.",
+		"global": "float tk_band__aa(float d) { return clamp(0.5-d*2048.0, 0.0, 1.0); }",
+		"instance": "",
+		"code": "float $(name_uv)_d = max($y0+$inset-$uv.y, $uv.y-($y1-$inset));",
+		"inputs": [],
+		"outputs": [
+			{
+				"type": "sdf2d",
+				"sdf2d": "$(name_uv)_d",
+				"shortdesc": "Band SDF",
+				"longdesc": "Signed distance to the band."
+			},
+			{
+				"type": "f",
+				"f": "tk_band__aa($(name_uv)_d)",
+				"shortdesc": "Mask",
+				"longdesc": "Anti-aliased mask."
+			},
+			{
+				"type": "f",
+				"f": "clamp(($uv.y-$y0)/($y1-$y0), 0.0, 1.0)",
+				"shortdesc": "Local V",
+				"longdesc": "0 at the top of the strip, 1 at the bottom."
+			}
+		],
+		"parameters": [
+			{
+				"name": "y0",
+				"label": "Top V",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Top V",
+				"longdesc": "Top edge of the region in sheet V (0 = top of sheet)."
+			},
+			{
+				"name": "y1",
+				"label": "Bottom V",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Bottom V",
+				"longdesc": "Bottom edge of the region in sheet V."
+			},
+			{
+				"name": "inset",
+				"label": "Inset",
+				"type": "float",
+				"default": 0,
+				"min": -0.1,
+				"max": 0.1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Inset",
+				"longdesc": "Pulls both edges inward; this is the strip's gutter."
+			}
+		]
+	}
+}

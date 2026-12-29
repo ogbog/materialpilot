@@ -1,0 +1,142 @@
+{
+	"name": "tk_foliage_finish",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"relief": 0.02,
+		"res": 12,
+		"edge": 1.5,
+		"ao": 0.7
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Foliage Finish",
+		"kit": "tk_foliage_finish",
+		"group": "foliage",
+		"tags": [
+			"foliage",
+			"alpha",
+			"normal",
+			"translucency"
+		],
+		"shortdesc": "Foliage Finish",
+		"longdesc": "Turns plant data into game-ready channels: a distance-based alpha that survives alpha test and mips, soft leaf normals, translucency for backlight, and self-shadowing AO.",
+		"global": "",
+		"instance": "vec3 $(name)_nrm(vec2 uv, float e, float s) {\n\tfloat c = $surf(uv).x; vec4 r = $surf(uv+vec2(e, 0.0)); vec4 l = $surf(uv-vec2(e, 0.0)); vec4 d = $surf(uv+vec2(0.0, e)); vec4 u = $surf(uv-vec2(0.0, e));\n\tfloat x = (r.y < 0.0 ? r.x : c)-(l.y < 0.0 ? l.x : c); float y = (d.y < 0.0 ? d.x : c)-(u.y < 0.0 ? u.x : c);\n\treturn normalize(vec3(x*s/(2.0*e), y*s/(2.0*e), -1.0))*0.5+0.5;\n}\nfloat $(name)_ao(vec2 uv, float k) {\n\tfloat c = $surf(uv).x; float o = 0.0; for (int i = 0; i < 16; ++i) { float a = 2.39996*float(i); float r = 0.0008*sqrt(float(i)+0.5)*2.2; vec4 q = $surf(uv+r*vec2(cos(a), sin(a))); o += q.y < 0.0 ? clamp((q.x-c)*5.0, 0.0, 1.0) : 0.0; }\n\treturn clamp(1.0-k*o/16.0, 0.0, 1.0);\n}",
+		"code": "vec4 $(name_uv)_s = $surf($uv);",
+		"inputs": [
+			{
+				"name": "alb",
+				"label": "",
+				"type": "rgb",
+				"default": "vec3(0.3)",
+				"shortdesc": "Colour from the last Plant Card",
+				"longdesc": "Colour from the last Plant Card."
+			},
+			{
+				"name": "surf",
+				"label": "",
+				"type": "rgba",
+				"default": "vec4(0.0, 0.1, 0.0, 0.5)",
+				"shortdesc": "Buffered surface data (32 bit)",
+				"longdesc": "Buffered surface data (32 bit).",
+				"function": true
+			}
+		],
+		"outputs": [
+			{
+				"type": "rgb",
+				"rgb": "clamp($alb($uv), vec3(0.1), vec3(0.94))",
+				"shortdesc": "Albedo",
+				"longdesc": "Base colour with built-in edge padding."
+			},
+			{
+				"type": "f",
+				"f": "clamp(0.5-$(name_uv)_s.y*$res/$edge, 0.0, 1.0)",
+				"shortdesc": "Opacity",
+				"longdesc": "Alpha; 0.5 is the true edge."
+			},
+			{
+				"type": "f",
+				"f": "$(name_uv)_s.w",
+				"shortdesc": "Roughness",
+				"longdesc": "Roughness."
+			},
+			{
+				"type": "rgb",
+				"rgb": "$(name)_nrm($uv, 1.0/$res, $relief)",
+				"shortdesc": "Normal",
+				"longdesc": "Tangent normal in Material Maker's convention; exports as OpenGL or DirectX per target."
+			},
+			{
+				"type": "f",
+				"f": "$(name)_ao($uv, $ao)",
+				"shortdesc": "AO",
+				"longdesc": "Occlusion between leaves."
+			},
+			{
+				"type": "f",
+				"f": "$(name_uv)_s.z",
+				"shortdesc": "Translucency",
+				"longdesc": "Light passing through the leaf; use as backlight or subsurface."
+			},
+			{
+				"type": "f",
+				"f": "1.0-$(name_uv)_s.x",
+				"shortdesc": "Depth",
+				"longdesc": "Inverted height."
+			}
+		],
+		"parameters": [
+			{
+				"name": "relief",
+				"label": "Relief",
+				"type": "float",
+				"default": 0.02,
+				"min": 0.001,
+				"max": 0.2,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Relief",
+				"longdesc": "Depth of the full height range as a fraction of the sheet."
+			},
+			{
+				"name": "res",
+				"label": "Normal resolution",
+				"type": "size",
+				"first": 8,
+				"last": 13,
+				"default": 12,
+				"shortdesc": "Normal resolution",
+				"longdesc": "Resolution used for the slope taps."
+			},
+			{
+				"name": "edge",
+				"label": "Alpha edge",
+				"type": "float",
+				"default": 1.5,
+				"min": 0.5,
+				"max": 16,
+				"step": 0.1,
+				"control": "None",
+				"shortdesc": "Alpha edge",
+				"longdesc": "Width of the alpha ramp in texels. Alpha 0.5 is always the true silhouette."
+			},
+			{
+				"name": "ao",
+				"label": "AO strength",
+				"type": "float",
+				"default": 0.7,
+				"min": 0,
+				"max": 2,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "AO strength",
+				"longdesc": "Shadowing between leaves."
+			}
+		]
+	}
+}

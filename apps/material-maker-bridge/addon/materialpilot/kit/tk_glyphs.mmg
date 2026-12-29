@@ -1,0 +1,153 @@
+{
+	"name": "tk_glyphs",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"style": 0,
+		"inset": 0.004,
+		"line": 0.0015,
+		"density": 0.55,
+		"keep": 1,
+		"rng": 1
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Glyphs in Cells",
+		"kit": "tk_glyphs",
+		"group": "sdf",
+		"tags": [
+			"sdf",
+			"decal",
+			"glyph",
+			"marking"
+		],
+		"shortdesc": "Glyphs in Cells",
+		"longdesc": "Fills cells with generated markings as signed distance fields: alien lattice script, circuit traces, barcodes, stencil digits, hazard stripes or dashes.",
+		"global": "float tk_glyphs__h(vec2 p) { vec3 q = fract(vec3(p.xyx)*0.1031); q += dot(q, q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nfloat tk_glyphs__h3(vec2 p, float s) { return tk_glyphs__h(p+vec2(s*17.31+3.7, s*7.93+11.1)); }\nfloat tk_glyphs__wrap(float x) { return x-floor(x+0.5); }\nfloat tk_glyphs__box(vec2 p, vec2 b) { vec2 d = abs(p)-b; return length(max(d, vec2(0.0)))+min(max(d.x, d.y), 0.0); }\nfloat tk_glyphs__seg(vec2 p, vec2 a, vec2 b) { vec2 pa = p-a; vec2 ba = b-a; return length(pa-ba*clamp(dot(pa, ba)/max(dot(ba, ba), 1e-9), 0.0, 1.0)); }\nvec2 tk_glyphs__cell_p(vec2 uv, vec4 c) { return vec2(tk_glyphs__wrap(uv.x-c.x), uv.y-c.y); }\nfloat tk_glyphs__cell_id(vec4 c, float s) { return tk_glyphs__h3(floor(c.xy*4096.0+0.5), s); }\nfloat tk_glyphs__digit(vec2 p, vec2 b, float n) {\n\tint m = int[10](119, 18, 93, 91, 58, 107, 111, 82, 127, 123)[int(clamp(n, 0.0, 9.0))]; vec2 a = b; float d = 1.0;\n\tif ((m&64) != 0) d = min(d, tk_glyphs__seg(p, vec2(-a.x, -a.y), vec2(a.x, -a.y)));\n\tif ((m&32) != 0) d = min(d, tk_glyphs__seg(p, vec2(-a.x, -a.y), vec2(-a.x, 0.0)));\n\tif ((m&16) != 0) d = min(d, tk_glyphs__seg(p, vec2(a.x, -a.y), vec2(a.x, 0.0)));\n\tif ((m&8) != 0) d = min(d, tk_glyphs__seg(p, vec2(-a.x, 0.0), vec2(a.x, 0.0)));\n\tif ((m&4) != 0) d = min(d, tk_glyphs__seg(p, vec2(-a.x, 0.0), vec2(-a.x, a.y)));\n\tif ((m&2) != 0) d = min(d, tk_glyphs__seg(p, vec2(a.x, 0.0), vec2(a.x, a.y)));\n\tif ((m&1) != 0) d = min(d, tk_glyphs__seg(p, vec2(-a.x, a.y), vec2(a.x, a.y)));\n\treturn d;\n}\nfloat tk_glyphs__glyphs(vec2 uv, vec4 c, float t, float inset, float w, float dens, float keep, float sd) {\n\tvec2 p = tk_glyphs__cell_p(uv, c); vec2 b = c.zw-vec2(inset); float m = min(b.x, b.y); vec2 key = floor(c.xy*4096.0+0.5);\n\tif (m <= w || tk_glyphs__h3(key, sd+41.0) > keep) return 0.05;\n\tfloat clipd = tk_glyphs__box(p, b); float d = 0.05;\n\tif (t < 0.5) {\n\t\tvec2 g = vec2(1.0, 1.0)*m; float s = 0.0;\n\t\tfor (int k = 0; k < 14; ++k) {\n\t\t\ts = sd+float(k)*2.3; if (k > 1 && tk_glyphs__h3(key, s) > dens) continue;\n\t\t\tvec2 a = floor(vec2(tk_glyphs__h3(key, s+0.3), tk_glyphs__h3(key, s+0.6))*3.0)-1.0; float dir = floor(tk_glyphs__h3(key, s+0.9)*4.0);\n\t\t\tvec2 e = dir < 1.0 ? vec2(1.0, 0.0) : dir < 2.0 ? vec2(0.0, 1.0) : dir < 3.0 ? vec2(1.0, 1.0) : vec2(1.0, -1.0);\n\t\t\tvec2 z = clamp(a+e, vec2(-1.0), vec2(1.0)); d = min(d, tk_glyphs__seg(p, a*(g-w), z*(g-w)));\n\t\t\tif (k == 3) d = min(d, abs(length(p-a*(g-w)*0.5)-m*0.3));\n\t\t}\n\t\treturn d-w;\n\t}\n\tif (t < 1.5) {\n\t\tfloat cs = max(w*5.0, 1e-4); vec2 q = p/cs; vec2 i = floor(q); vec2 f = q-i-0.5;\n\t\t\n\t\tfor (int y = -1; y <= 1; ++y) for (int x = -1; x <= 1; ++x) {\n\t\t\tvec2 o = vec2(float(x), float(y)); vec2 ic = i+o; vec2 zn = floor((ic+vec2(0.0, 0.0))/vec2(9.0, 7.0)); float zr = tk_glyphs__h3(zn+key, sd+6.0); float lane = zr < 0.5 ? ic.y : ic.x; float lk = tk_glyphs__h3(vec2(lane, zn.x*7.0+zn.y)+key, sd+2.0); if (lk > dens || zr > 0.86) continue;\n\t\t\tfloat jog = tk_glyphs__h3(ic+key, sd); vec2 ee = zr < 0.5 ? vec2(1.0, 0.0) : vec2(0.0, 1.0); if (jog > 0.94) ee = vec2(1.0); if (jog < 0.03) continue;\n\t\t\td = min(d, tk_glyphs__seg(f-o, vec2(0.0), ee)*cs); if (tk_glyphs__h3(ic+key, sd+4.0) < 0.045) d = min(d, abs(length(f-o)*cs-w*1.4)+w*0.4);\n\t\t}\n\t\treturn max(d-w, clipd);\n\t}\n\tif (t < 2.5) {\n\t\tfloat x = (p.x+b.x)/(2.0*w); float i = floor(x); float dd = 0.05;\n\t\tfor (int k = -1; k <= 1; ++k) if (tk_glyphs__h3(vec2(i+float(k), key.x+key.y), sd) < dens) dd = min(dd, (abs(x-i-float(k)-0.5)-0.5)*2.0*w);\n\t\treturn max(dd, clipd);\n\t}\n\tif (t < 3.5) {\n\t\tfloat hy = min(b.y, w*9.0); if (hy < b.y) { p += vec2(b.x-min(b.x, hy*4.4), b.y-hy); b = vec2(min(b.x, hy*4.4), hy); if (abs(p.x) > b.x || abs(p.y) > b.y) return 0.02; } float n = max(1.0, floor(b.x/(b.y*0.72))); float cw = 2.0*b.x/n; float i = clamp(floor((p.x+b.x)/cw), 0.0, n-1.0);\n\t\tvec2 q = vec2(p.x+b.x-(i+0.5)*cw, p.y); d = tk_glyphs__digit(q, vec2(b.y*0.42, b.y-w), floor(tk_glyphs__h3(key+vec2(i, 0.0), sd)*10.0));\n\t\treturn max(d-w, -(abs(q.x)-w*0.35));\n\t}\n\tif (t < 4.5) { float pt = max(w*6.0, 1e-4); return max((abs(tk_glyphs__wrap((p.x+p.y)/pt))-0.25)*pt*0.70710678, clipd); }\n\tfloat lh = w*4.0; float i = floor((p.y+b.y)/lh); float y = (p.y+b.y)-(i+0.5)*lh; float x = (p.x+b.x)/(w*3.2); float j = floor(x);\n\tfloat on = step(i, 2.0+floor(5.0*tk_glyphs__h3(key, sd+5.0)))*step(tk_glyphs__h3(vec2(i, j)+key, sd), dens+0.25)*step(x*w*3.2, 2.0*b.x*(0.55+0.45*tk_glyphs__h3(vec2(i, 77.0)+key, sd)));\n\treturn max(on > 0.5 ? tk_glyphs__box(vec2((x-j-0.5)*w*3.2, y), vec2(w*(0.9+0.6*tk_glyphs__h3(vec2(i, j)+key, sd+1.0)), w*0.9)) : 0.02, clipd);\n}",
+		"instance": "",
+		"code": "vec4 $(name_uv)_c = $cells($uv);",
+		"inputs": [
+			{
+				"name": "cells",
+				"label": "",
+				"type": "rgba",
+				"default": "vec4(0.5, 0.5, 0.5, 0.5)",
+				"shortdesc": "Cells from Strip Cells or Panel Cells",
+				"longdesc": "Cells from Strip Cells or Panel Cells."
+			}
+		],
+		"outputs": [
+			{
+				"type": "sdf2d",
+				"sdf2d": "tk_glyphs__glyphs($uv, $(name_uv)_c, $style, $inset, $line, $density, $keep, $rng)",
+				"shortdesc": "Glyph SDF",
+				"longdesc": "Signed distance to the markings."
+			},
+			{
+				"type": "f",
+				"f": "tk_glyphs__cell_id($(name_uv)_c, $rng+3.0)",
+				"shortdesc": "Random per cell",
+				"longdesc": "A stable random value per cell."
+			}
+		],
+		"parameters": [
+			{
+				"name": "style",
+				"label": "Style",
+				"type": "enum",
+				"default": 0,
+				"shortdesc": "Style",
+				"longdesc": "Marking style. Options by index: 0=Lattice script, 1=Circuit traces, 2=Barcode, 3=Stencil digits, 4=Hazard stripes, 5=Text lines.",
+				"values": [
+					{
+						"name": "Lattice script",
+						"value": "0.0"
+					},
+					{
+						"name": "Circuit traces",
+						"value": "1.0"
+					},
+					{
+						"name": "Barcode",
+						"value": "2.0"
+					},
+					{
+						"name": "Stencil digits",
+						"value": "3.0"
+					},
+					{
+						"name": "Hazard stripes",
+						"value": "4.0"
+					},
+					{
+						"name": "Text lines",
+						"value": "5.0"
+					}
+				]
+			},
+			{
+				"name": "inset",
+				"label": "Inset",
+				"type": "float",
+				"default": 0.004,
+				"min": 0,
+				"max": 0.2,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Inset",
+				"longdesc": "Margin inside the cell."
+			},
+			{
+				"name": "line",
+				"label": "Line width",
+				"type": "float",
+				"default": 0.0015,
+				"min": 0.0002,
+				"max": 0.05,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Line width",
+				"longdesc": "Stroke half width."
+			},
+			{
+				"name": "density",
+				"label": "Density",
+				"type": "float",
+				"default": 0.55,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Density",
+				"longdesc": "How many strokes are drawn."
+			},
+			{
+				"name": "keep",
+				"label": "Keep",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Keep",
+				"longdesc": "Fraction of the cells that get a marking."
+			},
+			{
+				"name": "rng",
+				"label": "Seed",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 100,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Seed",
+				"longdesc": "Layout seed. Link several nodes to one control to keep them in register."
+			}
+		]
+	}
+}

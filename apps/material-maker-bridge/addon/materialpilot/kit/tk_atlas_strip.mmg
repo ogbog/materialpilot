@@ -1,0 +1,144 @@
+{
+	"name": "tk_atlas_strip",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"y0": 0,
+		"y1": 0.2,
+		"repeat": 2,
+		"rough": 0.88,
+		"rough_height": 0.1
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Strip Into Atlas",
+		"kit": "tk_atlas_strip",
+		"group": "foliage",
+		"tags": [
+			"foliage",
+			"atlas",
+			"trim",
+			"bark"
+		],
+		"shortdesc": "Strip Into Atlas",
+		"longdesc": "Drops an opaque tiling strip, such as bark, into a foliage atlas so trunk and leaves share one material.",
+		"global": "",
+		"instance": "",
+		"code": "bool $(name_uv)_i = $uv.y >= $y0 && $uv.y < $y1; vec2 $(name_uv)_q = vec2($uv.x*$repeat, ($uv.y-$y0)/($y1-$y0)); float $(name_uv)_h = $h($(name_uv)_q);",
+		"inputs": [
+			{
+				"name": "alb",
+				"label": "",
+				"type": "rgb",
+				"default": "vec3(0.25, 0.3, 0.15)",
+				"shortdesc": "Colour of the atlas so far",
+				"longdesc": "Colour of the atlas so far."
+			},
+			{
+				"name": "surf",
+				"label": "",
+				"type": "rgba",
+				"default": "vec4(0.0, 0.1, 0.0, 0.0)",
+				"shortdesc": "Surface data of the atlas so far",
+				"longdesc": "Surface data of the atlas so far."
+			},
+			{
+				"name": "strip",
+				"label": "",
+				"type": "rgb",
+				"default": "vec3(0.4, 0.33, 0.25)",
+				"shortdesc": "Colour of the strip",
+				"longdesc": "Colour of the strip.",
+				"function": true
+			},
+			{
+				"name": "h",
+				"label": "",
+				"type": "f",
+				"default": "0.5",
+				"shortdesc": "Height of the strip",
+				"longdesc": "Height of the strip.",
+				"function": true
+			}
+		],
+		"outputs": [
+			{
+				"type": "rgb",
+				"rgb": "$(name_uv)_i ? $strip($(name_uv)_q) : $alb($uv)",
+				"shortdesc": "Colour",
+				"longdesc": "Atlas colour."
+			},
+			{
+				"type": "rgba",
+				"rgba": "$(name_uv)_i ? vec4($(name_uv)_h, -0.1, 0.0, clamp($rough-$rough_height*($(name_uv)_h-0.5), 0.0, 1.0)) : $surf($uv)",
+				"shortdesc": "Surface data",
+				"longdesc": "Atlas surface data."
+			}
+		],
+		"parameters": [
+			{
+				"name": "y0",
+				"label": "Top V",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Top V",
+				"longdesc": "Top edge of the strip."
+			},
+			{
+				"name": "y1",
+				"label": "Bottom V",
+				"type": "float",
+				"default": 0.2,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Bottom V",
+				"longdesc": "Bottom edge of the strip."
+			},
+			{
+				"name": "repeat",
+				"label": "Repeats in U",
+				"type": "float",
+				"default": 2,
+				"min": 1,
+				"max": 16,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Repeats in U",
+				"longdesc": "How often the source tile repeats along the strip. The source's full height is fitted into the strip, so a tiling bark also wraps seamlessly around a trunk."
+			},
+			{
+				"name": "rough",
+				"label": "Roughness",
+				"type": "float",
+				"default": 0.88,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Roughness",
+				"longdesc": "Strip roughness."
+			},
+			{
+				"name": "rough_height",
+				"label": "Height in roughness",
+				"type": "float",
+				"default": 0.1,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Height in roughness",
+				"longdesc": "High parts get smoother by this much."
+			}
+		]
+	}
+}

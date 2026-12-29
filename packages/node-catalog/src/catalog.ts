@@ -7,6 +7,7 @@ import {
 import { builtinNodeDescriptors } from "./builtin.js";
 import { isMaterialMakerVersionAtLeast } from "./versions.js";
 import generatedCatalog from "./generated.json" with { type: "json" };
+import kitCatalog from "./kit.json" with { type: "json" };
 import {
   nodeTypeDescriptorSchema,
   type NodeTypeDescriptor,
@@ -33,7 +34,8 @@ export class NodeCatalog {
       ...(generatedCatalog.descriptors as NodeTypeDescriptor[]).filter(
         (generated) =>
           !builtinNodeDescriptors.some((builtin) => builtin.nativeId === generated.nativeId)
-      )
+      ),
+      ...(kitCatalog.descriptors as NodeTypeDescriptor[])
     ]
   ) {
     const parsed = descriptors.map((descriptor) => nodeTypeDescriptorSchema.parse(descriptor));
@@ -125,8 +127,9 @@ export class NodeCatalog {
 const compatibility: Readonly<Record<PortDataType, readonly PortDataType[]>> = {
   grayscale: ["grayscale", "number", "color", "rgba", "unknown"],
   number: ["number", "grayscale", "unknown"],
-  color: ["color", "rgba", "unknown"],
-  rgba: ["rgba", "color", "unknown"],
+  // Material Maker converts between grayscale, color and rgba on every connection.
+  color: ["color", "rgba", "grayscale", "unknown"],
+  rgba: ["rgba", "color", "grayscale", "unknown"],
   sdf2d: ["sdf2d", "unknown"],
   sdf3d: ["sdf3d", "sdf3d_color", "unknown"],
   sdf3d_color: ["sdf3d_color", "unknown"],

@@ -1,0 +1,262 @@
+{
+	"name": "tk_coat",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"color": {
+			"r": 0.541176,
+			"g": 0.560784,
+			"b": 0.580392,
+			"a": 1
+		},
+		"color2": {
+			"r": 0.541176,
+			"g": 0.560784,
+			"b": 0.580392,
+			"a": 1
+		},
+		"rough": 0.5,
+		"metal": 0,
+		"opacity": 1,
+		"grain_rough": 0.15,
+		"grain_tone": 0.05,
+		"two_tone": 0,
+		"paint_only": 0,
+		"thick": 0
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "PBR Coat",
+		"kit": "tk_coat",
+		"group": "material",
+		"tags": [
+			"pbr",
+			"paint",
+			"layer",
+			"dirt",
+			"material"
+		],
+		"shortdesc": "PBR Coat",
+		"longdesc": "One layer in the material stack: paint, primer, dust, rust, a decal or an inlay. Colour, roughness and metallic all change through the same mask, so channels cannot drift apart.",
+		"global": "",
+		"instance": "",
+		"code": "float $(name_uv)_k = clamp($mask($uv)*(1.0-$worn($uv))*$opacity*(1.0-$paint_only*step(0.5, $rmh($uv).y)), 0.0, 1.0);\nfloat $(name_uv)_g = $grain($uv)-0.5;\nvec3 $(name_uv)_c = mix($map($uv), $color2.rgb, $two_tone*smoothstep(0.2, 0.8, $vary($uv)))*(1.0+$(name_uv)_g*$grain_tone*2.0);\nvec3 $(name_uv)_b = $rmh($uv);",
+		"inputs": [
+			{
+				"name": "alb",
+				"label": "",
+				"type": "rgb",
+				"default": "vec3(0.5)",
+				"shortdesc": "Base colour so far",
+				"longdesc": "Base colour so far."
+			},
+			{
+				"name": "rmh",
+				"label": "",
+				"type": "rgb",
+				"default": "vec3(0.5, 0.0, 0.0)",
+				"shortdesc": "Roughness, metallic and coat thickness so far, packed in RGB",
+				"longdesc": "Roughness, metallic and coat thickness so far, packed in RGB."
+			},
+			{
+				"name": "mask",
+				"label": "",
+				"type": "f",
+				"default": "1.0",
+				"shortdesc": "Where the coat is",
+				"longdesc": "Where the coat is."
+			},
+			{
+				"name": "worn",
+				"label": "",
+				"type": "f",
+				"default": "0.0",
+				"shortdesc": "Where the coat is worn away",
+				"longdesc": "Where the coat is worn away."
+			},
+			{
+				"name": "grain",
+				"label": "",
+				"type": "f",
+				"default": "0.5",
+				"shortdesc": "Grain for tone and roughness",
+				"longdesc": "Grain for tone and roughness."
+			},
+			{
+				"name": "vary",
+				"label": "",
+				"type": "f",
+				"default": "0.5",
+				"shortdesc": "Random per panel",
+				"longdesc": "Random per panel."
+			},
+			{
+				"name": "map",
+				"label": "",
+				"type": "rgb",
+				"default": "$color.rgb",
+				"shortdesc": "Optional colour image that replaces the Colour setting",
+				"longdesc": "Optional colour image that replaces the Colour setting."
+			}
+		],
+		"outputs": [
+			{
+				"type": "rgb",
+				"rgb": "mix($alb($uv), $(name_uv)_c, $(name_uv)_k)",
+				"shortdesc": "Base colour",
+				"longdesc": "sRGB base colour."
+			},
+			{
+				"type": "rgb",
+				"rgb": "vec3(mix($(name_uv)_b.x, clamp($rough+$(name_uv)_g*$grain_rough, 0.02, 1.0), $(name_uv)_k), mix($(name_uv)_b.y, $metal, smoothstep(0.46, 0.54, $(name_uv)_k)), max($(name_uv)_b.z*(1.0-$(name_uv)_k), $(name_uv)_k*$thick))",
+				"shortdesc": "Rough / Metal / Coat",
+				"longdesc": "R roughness, G metallic, B coat thickness."
+			},
+			{
+				"type": "f",
+				"f": "$(name_uv)_k",
+				"shortdesc": "Coverage",
+				"longdesc": "Final coverage of this coat."
+			}
+		],
+		"parameters": [
+			{
+				"name": "color",
+				"label": "Colour",
+				"type": "color",
+				"default": {
+					"r": 0.541176,
+					"g": 0.560784,
+					"b": 0.580392,
+					"a": 1
+				},
+				"shortdesc": "Colour",
+				"longdesc": "sRGB colour of the coat."
+			},
+			{
+				"name": "color2",
+				"label": "Second colour",
+				"type": "color",
+				"default": {
+					"r": 0.541176,
+					"g": 0.560784,
+					"b": 0.580392,
+					"a": 1
+				},
+				"shortdesc": "Second colour",
+				"longdesc": "Panels blend towards this colour by their random value."
+			},
+			{
+				"name": "rough",
+				"label": "Roughness",
+				"type": "float",
+				"default": 0.5,
+				"min": 0.02,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Roughness",
+				"longdesc": "Coat roughness."
+			},
+			{
+				"name": "metal",
+				"label": "Metallic",
+				"type": "enum",
+				"default": 0,
+				"shortdesc": "Metallic",
+				"longdesc": "Metallic is binary by design. Options by index: 0=Dielectric, 1=Metal.",
+				"values": [
+					{
+						"name": "Dielectric",
+						"value": "0.0"
+					},
+					{
+						"name": "Metal",
+						"value": "1.0"
+					}
+				]
+			},
+			{
+				"name": "opacity",
+				"label": "Opacity",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Opacity",
+				"longdesc": "Coverage."
+			},
+			{
+				"name": "grain_rough",
+				"label": "Grain in roughness",
+				"type": "float",
+				"default": 0.15,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Grain in roughness",
+				"longdesc": "How much the grain changes roughness."
+			},
+			{
+				"name": "grain_tone",
+				"label": "Grain in colour",
+				"type": "float",
+				"default": 0.05,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Grain in colour",
+				"longdesc": "How much the grain changes the colour."
+			},
+			{
+				"name": "two_tone",
+				"label": "Second colour amount",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Second colour amount",
+				"longdesc": "How far panels move towards the second colour."
+			},
+			{
+				"name": "paint_only",
+				"label": "Covers",
+				"type": "enum",
+				"default": 0,
+				"shortdesc": "Covers",
+				"longdesc": "Paint only leaves bare metal untouched, for fading and stains. Options by index: 0=Everything, 1=Paint only.",
+				"values": [
+					{
+						"name": "Everything",
+						"value": "0.0"
+					},
+					{
+						"name": "Paint only",
+						"value": "1.0"
+					}
+				]
+			},
+			{
+				"name": "thick",
+				"label": "Thickness",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Thickness",
+				"longdesc": "Coat thickness written to the coat channel. Add it to the height for real chipped edges."
+			}
+		]
+	}
+}

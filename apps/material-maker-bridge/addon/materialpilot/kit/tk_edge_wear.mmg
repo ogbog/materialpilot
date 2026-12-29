@@ -1,0 +1,120 @@
+{
+	"name": "tk_edge_wear",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"wear": 0.5,
+		"chips": 0.3,
+		"scale": 48,
+		"soft": 0.03,
+		"rng": 1
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Edge Wear & Chips",
+		"kit": "tk_edge_wear",
+		"group": "surface",
+		"tags": [
+			"mask",
+			"wear",
+			"chips",
+			"damage"
+		],
+		"shortdesc": "Edge Wear & Chips",
+		"longdesc": "Turns Surface Masks into a crisp worn-away mask: rubbed edges broken up by noise, plus flaked chips that cluster near edges. 1 means the coat is gone.",
+		"global": "float tk_edge_wear__h(vec2 p) { vec3 q = fract(vec3(p.xyx)*0.1031); q += dot(q, q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nfloat tk_edge_wear__h3(vec2 p, float s) { return tk_edge_wear__h(p+vec2(s*17.31+3.7, s*7.93+11.1)); }\nfloat tk_edge_wear__noise(vec2 p, vec2 per, float s) {\n\tvec2 i = floor(p); vec2 f = p-i; f = f*f*f*(f*(f*6.0-15.0)+10.0);\n\tvec2 a = mod(i, per); vec2 b = mod(i+1.0, per);\n\treturn mix(mix(tk_edge_wear__h3(a, s), tk_edge_wear__h3(vec2(b.x, a.y), s), f.x), mix(tk_edge_wear__h3(vec2(a.x, b.y), s), tk_edge_wear__h3(b, s), f.x), f.y);\n}\nfloat tk_edge_wear__fbm(vec2 uv, vec2 sc, int oct, float gain, float s) {\n\tfloat a = 0.5; float r = 0.0; float n = 0.0;\n\tfor (int i = 0; i < oct; ++i) { r += a*tk_edge_wear__noise(uv*sc, sc, s+float(i)*1.7); n += a; a *= gain; sc *= 2.0; }\n\treturn r/n;\n}\nfloat tk_edge_wear__wear(vec2 uv, vec4 m, float bias, float w, float ch, float sc, float sf, float sd) {\n\tfloat n = tk_edge_wear__fbm(uv, vec2(sc), 5, 0.62, sd); float n2 = tk_edge_wear__fbm(uv, vec2(sc*0.25), 4, 0.6, sd+9.0);\n\tfloat zone = smoothstep(0.34, 0.62, tk_edge_wear__fbm(uv, vec2(max(3.0, floor(sc*0.09))), 3, 0.55, sd+21.0)); float e = (m.r*1.1+max(0.0, m.a-0.5)*0.7)*(0.3+0.8*zone); float a = e*(0.35+w)+(n-0.5)*0.9*step(0.001, w)+(n2-0.5)*0.5+(bias-0.5)*0.8;\n\tfloat r = smoothstep(0.62-w*0.32, 0.62-w*0.32+sf, a)*step(0.001, w);\n\tfloat c = n*0.62+n2*0.38+max(0.0, m.a-0.5)*0.35+m.r*0.12+(bias-0.5)*0.5; float t = 0.86-ch*0.36;\n\treturn max(r, smoothstep(t, t+sf, c)*step(0.001, ch));\n}",
+		"instance": "",
+		"code": "",
+		"inputs": [
+			{
+				"name": "masks",
+				"label": "",
+				"type": "rgba",
+				"default": "vec4(0.0, 0.0, 1.0, 0.5)",
+				"shortdesc": "Buffered output of Surface Masks",
+				"longdesc": "Buffered output of Surface Masks."
+			},
+			{
+				"name": "bias",
+				"label": "",
+				"type": "f",
+				"default": "0.5",
+				"shortdesc": "Optional extra wear map",
+				"longdesc": "Optional extra wear map. 0.5 is neutral."
+			}
+		],
+		"outputs": [
+			{
+				"type": "f",
+				"f": "tk_edge_wear__wear($uv, $masks($uv), $bias($uv), $wear, $chips, $scale, $soft, $rng)",
+				"shortdesc": "Worn mask",
+				"longdesc": "1 where the coat is worn away."
+			}
+		],
+		"parameters": [
+			{
+				"name": "wear",
+				"label": "Edge wear",
+				"type": "float",
+				"default": 0.5,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Edge wear",
+				"longdesc": "How far wear creeps from exposed edges."
+			},
+			{
+				"name": "chips",
+				"label": "Chips",
+				"type": "float",
+				"default": 0.3,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Chips",
+				"longdesc": "Amount of flaked patches."
+			},
+			{
+				"name": "scale",
+				"label": "Breakup scale",
+				"type": "float",
+				"default": 48,
+				"min": 4,
+				"max": 512,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Breakup scale",
+				"longdesc": "Size of the breakup; higher is finer."
+			},
+			{
+				"name": "soft",
+				"label": "Softness",
+				"type": "float",
+				"default": 0.03,
+				"min": 0.002,
+				"max": 0.5,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Softness",
+				"longdesc": "0 gives hard paint chips, high values give a polished rub."
+			},
+			{
+				"name": "rng",
+				"label": "Seed",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 100,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Seed",
+				"longdesc": "Random seed."
+			}
+		]
+	}
+}
