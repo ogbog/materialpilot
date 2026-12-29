@@ -1,0 +1,3001 @@
+{
+  "descriptors": [
+    {
+      "typeId": "mm.kit.add-detail",
+      "nativeId": "tk_add_detail",
+      "displayName": "Add Detail to Height",
+      "category": "trim-kit/height",
+      "description": "Adds grain, dents or a coat's thickness to the height, optionally only inside a mask.",
+      "semanticTags": [
+        "trim-kit",
+        "height",
+        "detail",
+        "noise"
+      ],
+      "inputs": [
+        {
+          "name": "h",
+          "label": "Height so far",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Height so far. 0.5 is the sheet's zero plane."
+        },
+        {
+          "name": "detail",
+          "label": "Detail to add",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Detail to add. 0.5 leaves the height unchanged."
+        },
+        {
+          "name": "mask",
+          "label": "Where to add it",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Where to add it."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "height_0",
+          "label": "Height",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Height with the detail."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "amount",
+          "label": "Amount",
+          "type": "number",
+          "default": 0.01,
+          "required": true,
+          "minimum": -1,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Strength."
+        },
+        {
+          "name": "center",
+          "label": "Detail zero",
+          "type": "enum",
+          "default": 0,
+          "required": true,
+          "values": [
+            0,
+            1
+          ],
+          "description": "Whether 0.5 or 0 means no change. Options by index: 0=Around 0.5, 1=From 0."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_add_detail"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.atlas-strip",
+      "nativeId": "tk_atlas_strip",
+      "displayName": "Strip Into Atlas",
+      "category": "trim-kit/foliage",
+      "description": "Drops an opaque tiling strip, such as bark, into a foliage atlas so trunk and leaves share one material.",
+      "semanticTags": [
+        "trim-kit",
+        "foliage",
+        "atlas",
+        "trim",
+        "bark"
+      ],
+      "inputs": [
+        {
+          "name": "alb",
+          "label": "Colour of the atlas so far",
+          "dataType": "color",
+          "required": false,
+          "description": "Colour of the atlas so far."
+        },
+        {
+          "name": "surf",
+          "label": "Surface data of the atlas so far",
+          "dataType": "rgba",
+          "required": false,
+          "description": "Surface data of the atlas so far."
+        },
+        {
+          "name": "strip",
+          "label": "Colour of the strip",
+          "dataType": "color",
+          "required": false,
+          "description": "Colour of the strip."
+        },
+        {
+          "name": "h",
+          "label": "Height of the strip",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Height of the strip."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "colour_0",
+          "label": "Colour",
+          "dataType": "color",
+          "required": false,
+          "description": "Atlas colour."
+        },
+        {
+          "name": "surface_data_1",
+          "label": "Surface data",
+          "dataType": "rgba",
+          "required": false,
+          "description": "Atlas surface data."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "y0",
+          "label": "Top V",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Top edge of the strip."
+        },
+        {
+          "name": "y1",
+          "label": "Bottom V",
+          "type": "number",
+          "default": 0.2,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Bottom edge of the strip."
+        },
+        {
+          "name": "repeat",
+          "label": "Repeats in U",
+          "type": "number",
+          "default": 2,
+          "required": true,
+          "minimum": 1,
+          "maximum": 16,
+          "step": 1,
+          "description": "How often the source tile repeats along the strip. The source's full height is fitted into the strip, so a tiling bark also wraps seamlessly around a trunk."
+        },
+        {
+          "name": "rough",
+          "label": "Roughness",
+          "type": "number",
+          "default": 0.88,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Strip roughness."
+        },
+        {
+          "name": "rough_height",
+          "label": "Height in roughness",
+          "type": "number",
+          "default": 0.1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "High parts get smoother by this much."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_atlas_strip"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.band",
+      "nativeId": "tk_band",
+      "displayName": "Strip Band",
+      "category": "trim-kit/layout",
+      "description": "The strip itself as a signed distance band between two V positions. Use it to intersect shapes with a strip or as a material mask.",
+      "semanticTags": [
+        "trim-kit",
+        "trim",
+        "mask",
+        "sdf",
+        "strip"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "band_sdf_0",
+          "label": "Band SDF",
+          "dataType": "sdf2d",
+          "required": false,
+          "description": "Signed distance to the band."
+        },
+        {
+          "name": "mask_1",
+          "label": "Mask",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Anti-aliased mask."
+        },
+        {
+          "name": "local_v_2",
+          "label": "Local V",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "0 at the top of the strip, 1 at the bottom."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "y0",
+          "label": "Top V",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Top edge of the region in sheet V (0 = top of sheet)."
+        },
+        {
+          "name": "y1",
+          "label": "Bottom V",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Bottom edge of the region in sheet V."
+        },
+        {
+          "name": "inset",
+          "label": "Inset",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": -0.1,
+          "maximum": 0.1,
+          "step": 0.0001,
+          "description": "Pulls both edges inward; this is the strip's gutter."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_band"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.cell-shape",
+      "nativeId": "tk_cell_shape",
+      "displayName": "Shape in Cells",
+      "category": "trim-kit/sdf",
+      "description": "Draws one kind of hard-surface shape inside every cell as an exact signed distance field. Sizes are absolute, so shapes never stretch with the cell.",
+      "semanticTags": [
+        "trim-kit",
+        "sdf",
+        "panel",
+        "vent",
+        "bolt",
+        "greeble"
+      ],
+      "inputs": [
+        {
+          "name": "cells",
+          "label": "Cells from Strip Cells or Panel Cells",
+          "dataType": "rgba",
+          "required": false,
+          "description": "Cells from Strip Cells or Panel Cells."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "shape_sdf_0",
+          "label": "Shape SDF",
+          "dataType": "sdf2d",
+          "required": false,
+          "description": "Signed distance, in sheet UV units."
+        },
+        {
+          "name": "random_per_cell_1",
+          "label": "Random per cell",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "A stable random value per cell."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "shape",
+          "label": "Shape",
+          "type": "enum",
+          "default": 1,
+          "required": true,
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          "description": "What to draw in each cell. Options by index: 0=Rectangle, 1=Rounded panel, 2=Chamfered panel, 3=Corner bolts, 4=Vent slots, 5=Circle, 6=Hexagon, 7=Ring, 8=Chevrons, 9=Cross brace, 10=Slanted bars, 11=Notched panel, 12=Edge bolts, 13=Stitches."
+        },
+        {
+          "name": "inset",
+          "label": "Inset",
+          "type": "number",
+          "default": 0.002,
+          "required": true,
+          "minimum": -0.05,
+          "maximum": 0.2,
+          "step": 0.0001,
+          "description": "Gap between the cell border and the shape."
+        },
+        {
+          "name": "corner",
+          "label": "Corner / radius",
+          "type": "number",
+          "default": 0.004,
+          "required": true,
+          "minimum": 0,
+          "maximum": 0.2,
+          "step": 0.0001,
+          "description": "Corner radius, chamfer size, bolt radius or ring thickness."
+        },
+        {
+          "name": "pitch",
+          "label": "Pitch",
+          "type": "number",
+          "default": 0.012,
+          "required": true,
+          "minimum": 0.001,
+          "maximum": 0.2,
+          "step": 0.0001,
+          "description": "Spacing for slots, bars, chevrons, stitches and edge bolts."
+        },
+        {
+          "name": "fill",
+          "label": "Fill",
+          "type": "number",
+          "default": 0.5,
+          "required": true,
+          "minimum": 0.02,
+          "maximum": 0.98,
+          "step": 0.001,
+          "description": "Solid fraction of each pitch, or relative size of single shapes."
+        },
+        {
+          "name": "keep",
+          "label": "Keep",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Fraction of the cells that get the shape."
+        },
+        {
+          "name": "min_size",
+          "label": "Min cell size",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 0.3,
+          "step": 0.001,
+          "description": "Skips cells whose short side is smaller than this."
+        },
+        {
+          "name": "pick",
+          "label": "Pick seed",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "description": "Which cells are kept."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_cell_shape"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.coat",
+      "nativeId": "tk_coat",
+      "displayName": "PBR Coat",
+      "category": "trim-kit/material",
+      "description": "One layer in the material stack: paint, primer, dust, rust, a decal or an inlay. Colour, roughness and metallic all change through the same mask, so channels cannot drift apart.",
+      "semanticTags": [
+        "trim-kit",
+        "pbr",
+        "paint",
+        "layer",
+        "dirt",
+        "material"
+      ],
+      "inputs": [
+        {
+          "name": "alb",
+          "label": "Base colour so far",
+          "dataType": "color",
+          "required": false,
+          "description": "Base colour so far."
+        },
+        {
+          "name": "rmh",
+          "label": "Roughness, metallic and coat thickness so far, packed in RGB",
+          "dataType": "color",
+          "required": false,
+          "description": "Roughness, metallic and coat thickness so far, packed in RGB."
+        },
+        {
+          "name": "mask",
+          "label": "Where the coat is",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Where the coat is."
+        },
+        {
+          "name": "worn",
+          "label": "Where the coat is worn away",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Where the coat is worn away."
+        },
+        {
+          "name": "grain",
+          "label": "Grain for tone and roughness",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Grain for tone and roughness."
+        },
+        {
+          "name": "vary",
+          "label": "Random per panel",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Random per panel."
+        },
+        {
+          "name": "map",
+          "label": "Optional colour image that replaces the Colour setting",
+          "dataType": "color",
+          "required": false,
+          "description": "Optional colour image that replaces the Colour setting."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "base_colour_0",
+          "label": "Base colour",
+          "dataType": "color",
+          "required": false,
+          "description": "sRGB base colour."
+        },
+        {
+          "name": "rough_metal_coat_1",
+          "label": "Rough / Metal / Coat",
+          "dataType": "color",
+          "required": false,
+          "description": "R roughness, G metallic, B coat thickness."
+        },
+        {
+          "name": "coverage_2",
+          "label": "Coverage",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Final coverage of this coat."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "color",
+          "label": "Colour",
+          "type": "color",
+          "default": {
+            "kind": "color",
+            "r": 0.541176,
+            "g": 0.560784,
+            "b": 0.580392,
+            "a": 1
+          },
+          "required": true,
+          "description": "sRGB colour of the coat."
+        },
+        {
+          "name": "color2",
+          "label": "Second colour",
+          "type": "color",
+          "default": {
+            "kind": "color",
+            "r": 0.541176,
+            "g": 0.560784,
+            "b": 0.580392,
+            "a": 1
+          },
+          "required": true,
+          "description": "Panels blend towards this colour by their random value."
+        },
+        {
+          "name": "rough",
+          "label": "Roughness",
+          "type": "number",
+          "default": 0.5,
+          "required": true,
+          "minimum": 0.02,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Coat roughness."
+        },
+        {
+          "name": "metal",
+          "label": "Metallic",
+          "type": "enum",
+          "default": 0,
+          "required": true,
+          "values": [
+            0,
+            1
+          ],
+          "description": "Metallic is binary by design. Options by index: 0=Dielectric, 1=Metal."
+        },
+        {
+          "name": "opacity",
+          "label": "Opacity",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Coverage."
+        },
+        {
+          "name": "grain_rough",
+          "label": "Grain in roughness",
+          "type": "number",
+          "default": 0.15,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "How much the grain changes roughness."
+        },
+        {
+          "name": "grain_tone",
+          "label": "Grain in colour",
+          "type": "number",
+          "default": 0.05,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "How much the grain changes the colour."
+        },
+        {
+          "name": "two_tone",
+          "label": "Second colour amount",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "How far panels move towards the second colour."
+        },
+        {
+          "name": "paint_only",
+          "label": "Covers",
+          "type": "enum",
+          "default": 0,
+          "required": true,
+          "values": [
+            0,
+            1
+          ],
+          "description": "Paint only leaves bare metal untouched, for fading and stains. Options by index: 0=Everything, 1=Paint only."
+        },
+        {
+          "name": "thick",
+          "label": "Thickness",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Coat thickness written to the coat channel. Add it to the height for real chipped edges."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_coat"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.edge-wear",
+      "nativeId": "tk_edge_wear",
+      "displayName": "Edge Wear & Chips",
+      "category": "trim-kit/surface",
+      "description": "Turns Surface Masks into a crisp worn-away mask: rubbed edges broken up by noise, plus flaked chips that cluster near edges. 1 means the coat is gone.",
+      "semanticTags": [
+        "trim-kit",
+        "mask",
+        "wear",
+        "chips",
+        "damage"
+      ],
+      "inputs": [
+        {
+          "name": "masks",
+          "label": "Buffered output of Surface Masks",
+          "dataType": "rgba",
+          "required": false,
+          "description": "Buffered output of Surface Masks."
+        },
+        {
+          "name": "bias",
+          "label": "Optional extra wear map",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Optional extra wear map. 0.5 is neutral."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "worn_mask_0",
+          "label": "Worn mask",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "1 where the coat is worn away."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "wear",
+          "label": "Edge wear",
+          "type": "number",
+          "default": 0.5,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "How far wear creeps from exposed edges."
+        },
+        {
+          "name": "chips",
+          "label": "Chips",
+          "type": "number",
+          "default": 0.3,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Amount of flaked patches."
+        },
+        {
+          "name": "scale",
+          "label": "Breakup scale",
+          "type": "number",
+          "default": 48,
+          "required": true,
+          "minimum": 4,
+          "maximum": 512,
+          "step": 1,
+          "description": "Size of the breakup; higher is finer."
+        },
+        {
+          "name": "soft",
+          "label": "Softness",
+          "type": "number",
+          "default": 0.03,
+          "required": true,
+          "minimum": 0.002,
+          "maximum": 0.5,
+          "step": 0.001,
+          "description": "0 gives hard paint chips, high values give a polished rub."
+        },
+        {
+          "name": "rng",
+          "label": "Seed",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "description": "Random seed."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_edge_wear"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.finish",
+      "nativeId": "tk_finish",
+      "displayName": "PBR Finish",
+      "category": "trim-kit/material",
+      "description": "Final step. Derives a physically scaled OpenGL normal from the buffered height, keeps base colour inside measured PBR ranges, and outputs one wire per Material channel.",
+      "semanticTags": [
+        "trim-kit",
+        "pbr",
+        "finish",
+        "normal",
+        "orm"
+      ],
+      "inputs": [
+        {
+          "name": "alb",
+          "label": "Base colour so far",
+          "dataType": "color",
+          "required": false,
+          "description": "Base colour so far."
+        },
+        {
+          "name": "rmh",
+          "label": "Roughness, metallic and coat thickness so far, packed in RGB",
+          "dataType": "color",
+          "required": false,
+          "description": "Roughness, metallic and coat thickness so far, packed in RGB."
+        },
+        {
+          "name": "h",
+          "label": "Final buffered height (32 bit)",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Final buffered height (32 bit)."
+        },
+        {
+          "name": "masks",
+          "label": "Buffered output of Surface Masks",
+          "dataType": "rgba",
+          "required": false,
+          "description": "Buffered output of Surface Masks."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "albedo_0",
+          "label": "Albedo",
+          "dataType": "color",
+          "required": false,
+          "description": "Base colour, no baked light."
+        },
+        {
+          "name": "metallic_1",
+          "label": "Metallic",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Metallic mask."
+        },
+        {
+          "name": "roughness_2",
+          "label": "Roughness",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Roughness."
+        },
+        {
+          "name": "normal_3",
+          "label": "Normal",
+          "dataType": "color",
+          "required": false,
+          "description": "Tangent normal in Material Maker's convention; exports as OpenGL or DirectX per target."
+        },
+        {
+          "name": "ao_4",
+          "label": "AO",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Ambient occlusion."
+        },
+        {
+          "name": "depth_5",
+          "label": "Depth",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Inverted height for parallax."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "relief",
+          "label": "Relief",
+          "type": "number",
+          "default": 0.04,
+          "required": true,
+          "minimum": 0.001,
+          "maximum": 0.5,
+          "step": 0.001,
+          "description": "Real depth of the full 0..1 height range as a fraction of the sheet width. Use one value for the whole material."
+        },
+        {
+          "name": "res",
+          "label": "Normal resolution",
+          "type": "integer",
+          "default": 12,
+          "required": true,
+          "minimum": 8,
+          "maximum": 13,
+          "description": "Resolution used for the slope taps; match the height buffer."
+        },
+        {
+          "name": "strength",
+          "label": "Normal strength",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 4,
+          "step": 0.001,
+          "description": "1 is physically correct for the relief."
+        },
+        {
+          "name": "clamp_pbr",
+          "label": "PBR range guard",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Keeps dielectrics in 30-240 sRGB and metals above 170 sRGB."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_finish"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.foliage-finish",
+      "nativeId": "tk_foliage_finish",
+      "displayName": "Foliage Finish",
+      "category": "trim-kit/foliage",
+      "description": "Turns plant data into game-ready channels: a distance-based alpha that survives alpha test and mips, soft leaf normals, translucency for backlight, and self-shadowing AO.",
+      "semanticTags": [
+        "trim-kit",
+        "foliage",
+        "alpha",
+        "normal",
+        "translucency"
+      ],
+      "inputs": [
+        {
+          "name": "alb",
+          "label": "Colour from the last Plant Card",
+          "dataType": "color",
+          "required": false,
+          "description": "Colour from the last Plant Card."
+        },
+        {
+          "name": "surf",
+          "label": "Buffered surface data (32 bit)",
+          "dataType": "rgba",
+          "required": false,
+          "description": "Buffered surface data (32 bit)."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "albedo_0",
+          "label": "Albedo",
+          "dataType": "color",
+          "required": false,
+          "description": "Base colour with built-in edge padding."
+        },
+        {
+          "name": "opacity_1",
+          "label": "Opacity",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Alpha; 0.5 is the true edge."
+        },
+        {
+          "name": "roughness_2",
+          "label": "Roughness",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Roughness."
+        },
+        {
+          "name": "normal_3",
+          "label": "Normal",
+          "dataType": "color",
+          "required": false,
+          "description": "Tangent normal in Material Maker's convention; exports as OpenGL or DirectX per target."
+        },
+        {
+          "name": "ao_4",
+          "label": "AO",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Occlusion between leaves."
+        },
+        {
+          "name": "translucency_5",
+          "label": "Translucency",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Light passing through the leaf; use as backlight or subsurface."
+        },
+        {
+          "name": "depth_6",
+          "label": "Depth",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Inverted height."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "relief",
+          "label": "Relief",
+          "type": "number",
+          "default": 0.02,
+          "required": true,
+          "minimum": 0.001,
+          "maximum": 0.2,
+          "step": 0.001,
+          "description": "Depth of the full height range as a fraction of the sheet."
+        },
+        {
+          "name": "res",
+          "label": "Normal resolution",
+          "type": "integer",
+          "default": 12,
+          "required": true,
+          "minimum": 8,
+          "maximum": 13,
+          "description": "Resolution used for the slope taps."
+        },
+        {
+          "name": "edge",
+          "label": "Alpha edge",
+          "type": "number",
+          "default": 1.5,
+          "required": true,
+          "minimum": 0.5,
+          "maximum": 16,
+          "step": 0.1,
+          "description": "Width of the alpha ramp in texels. Alpha 0.5 is always the true silhouette."
+        },
+        {
+          "name": "ao",
+          "label": "AO strength",
+          "type": "number",
+          "default": 0.7,
+          "required": true,
+          "minimum": 0,
+          "maximum": 2,
+          "step": 0.001,
+          "description": "Shadowing between leaves."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_foliage_finish"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.glow",
+      "nativeId": "tk_glow",
+      "displayName": "Emissive Shape",
+      "category": "trim-kit/material",
+      "description": "Turns an SDF into a light: a bright core, coloured falloff and optional per-cell dimming, so rows of windows look occupied instead of uniform.",
+      "semanticTags": [
+        "trim-kit",
+        "emission",
+        "light",
+        "screen",
+        "window"
+      ],
+      "inputs": [
+        {
+          "name": "sdf",
+          "label": "Shape of the light",
+          "dataType": "sdf2d",
+          "required": false,
+          "description": "Shape of the light."
+        },
+        {
+          "name": "vary",
+          "label": "Random per cell for dimming",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Random per cell for dimming."
+        },
+        {
+          "name": "prev",
+          "label": "Emission so far; lights add up",
+          "dataType": "color",
+          "required": false,
+          "description": "Emission so far; lights add up."
+        },
+        {
+          "name": "map",
+          "label": "Optional colour image that replaces the Colour setting",
+          "dataType": "color",
+          "required": false,
+          "description": "Optional colour image that replaces the Colour setting."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "emission_0",
+          "label": "Emission",
+          "dataType": "color",
+          "required": false,
+          "description": "Accumulated emission."
+        },
+        {
+          "name": "mask_1",
+          "label": "Mask",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Shape of the light."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "color",
+          "label": "Colour",
+          "type": "color",
+          "default": {
+            "kind": "color",
+            "r": 1,
+            "g": 0.705882,
+            "b": 0.352941,
+            "a": 1
+          },
+          "required": true,
+          "description": "Light colour."
+        },
+        {
+          "name": "color2",
+          "label": "Second colour",
+          "type": "color",
+          "default": {
+            "kind": "color",
+            "r": 1,
+            "g": 0.705882,
+            "b": 0.352941,
+            "a": 1
+          },
+          "required": true,
+          "description": "Colour of cells with a high random value."
+        },
+        {
+          "name": "power",
+          "label": "Power",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Brightness."
+        },
+        {
+          "name": "spill",
+          "label": "Spill",
+          "type": "number",
+          "default": 0.004,
+          "required": true,
+          "minimum": 0,
+          "maximum": 0.1,
+          "step": 0.0001,
+          "description": "Width of the soft halo outside the shape."
+        },
+        {
+          "name": "spill_amount",
+          "label": "Spill amount",
+          "type": "number",
+          "default": 0.15,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Brightness of the halo."
+        },
+        {
+          "name": "off",
+          "label": "Unlit cells",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Fraction of cells that are dark."
+        },
+        {
+          "name": "core",
+          "label": "White core",
+          "type": "number",
+          "default": 0.4,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "How much the centre clips to white."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_glow"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.glyphs",
+      "nativeId": "tk_glyphs",
+      "displayName": "Glyphs in Cells",
+      "category": "trim-kit/sdf",
+      "description": "Fills cells with generated markings as signed distance fields: alien lattice script, circuit traces, barcodes, stencil digits, hazard stripes or dashes.",
+      "semanticTags": [
+        "trim-kit",
+        "sdf",
+        "decal",
+        "glyph",
+        "marking"
+      ],
+      "inputs": [
+        {
+          "name": "cells",
+          "label": "Cells from Strip Cells or Panel Cells",
+          "dataType": "rgba",
+          "required": false,
+          "description": "Cells from Strip Cells or Panel Cells."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "glyph_sdf_0",
+          "label": "Glyph SDF",
+          "dataType": "sdf2d",
+          "required": false,
+          "description": "Signed distance to the markings."
+        },
+        {
+          "name": "random_per_cell_1",
+          "label": "Random per cell",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "A stable random value per cell."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "style",
+          "label": "Style",
+          "type": "enum",
+          "default": 0,
+          "required": true,
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "description": "Marking style. Options by index: 0=Lattice script, 1=Circuit traces, 2=Barcode, 3=Stencil digits, 4=Hazard stripes, 5=Text lines."
+        },
+        {
+          "name": "inset",
+          "label": "Inset",
+          "type": "number",
+          "default": 0.004,
+          "required": true,
+          "minimum": 0,
+          "maximum": 0.2,
+          "step": 0.0001,
+          "description": "Margin inside the cell."
+        },
+        {
+          "name": "line",
+          "label": "Line width",
+          "type": "number",
+          "default": 0.0015,
+          "required": true,
+          "minimum": 0.0002,
+          "maximum": 0.05,
+          "step": 0.0001,
+          "description": "Stroke half width."
+        },
+        {
+          "name": "density",
+          "label": "Density",
+          "type": "number",
+          "default": 0.55,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "How many strokes are drawn."
+        },
+        {
+          "name": "keep",
+          "label": "Keep",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Fraction of the cells that get a marking."
+        },
+        {
+          "name": "rng",
+          "label": "Seed",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "description": "Layout seed. Link several nodes to one control to keep them in register."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_glyphs"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.grime",
+      "nativeId": "tk_grime",
+      "displayName": "Grime & Dust",
+      "category": "trim-kit/surface",
+      "description": "Dirt mask that settles in cavities and occluded areas, with cloudy breakup and optional vertical runs. Keep runs at 0 on strips you plan to rotate.",
+      "semanticTags": [
+        "trim-kit",
+        "mask",
+        "dirt",
+        "dust",
+        "leak"
+      ],
+      "inputs": [
+        {
+          "name": "masks",
+          "label": "Buffered output of Surface Masks",
+          "dataType": "rgba",
+          "required": false,
+          "description": "Buffered output of Surface Masks."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "dirt_mask_0",
+          "label": "Dirt mask",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Dirt coverage."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "amount",
+          "label": "Amount",
+          "type": "number",
+          "default": 0.5,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Overall coverage."
+        },
+        {
+          "name": "cavity",
+          "label": "Cavity bias",
+          "type": "number",
+          "default": 0.7,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "0 spreads dirt evenly, 1 keeps it in corners."
+        },
+        {
+          "name": "runs",
+          "label": "Vertical runs",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Streaks that run down the sheet."
+        },
+        {
+          "name": "scale",
+          "label": "Scale",
+          "type": "number",
+          "default": 12,
+          "required": true,
+          "minimum": 1,
+          "maximum": 256,
+          "step": 1,
+          "description": "Cloud scale."
+        },
+        {
+          "name": "rng",
+          "label": "Seed",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "description": "Random seed."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_grime"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.heat-tint",
+      "nativeId": "tk_heat_tint",
+      "displayName": "Heat Tint",
+      "category": "trim-kit/material",
+      "description": "Thin-film oxide colours on heated titanium or steel. Straw, purple, blue and green appear in the order they do on real metal as the oxide thickens.",
+      "semanticTags": [
+        "trim-kit",
+        "pbr",
+        "metal",
+        "titanium",
+        "thruster",
+        "iridescent"
+      ],
+      "inputs": [
+        {
+          "name": "alb",
+          "label": "Base colour so far",
+          "dataType": "color",
+          "required": false,
+          "description": "Base colour so far."
+        },
+        {
+          "name": "rmh",
+          "label": "Roughness, metallic and coat thickness so far, packed in RGB",
+          "dataType": "color",
+          "required": false,
+          "description": "Roughness, metallic and coat thickness so far, packed in RGB."
+        },
+        {
+          "name": "heat",
+          "label": "0 is cold, 1 is the hottest",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "0 is cold, 1 is the hottest."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "base_colour_0",
+          "label": "Base colour",
+          "dataType": "color",
+          "required": false,
+          "description": "Tinted metal colour."
+        },
+        {
+          "name": "rough_metal_coat_1",
+          "label": "Rough / Metal / Coat",
+          "dataType": "color",
+          "required": false,
+          "description": "Slightly rougher where hot."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "film",
+          "label": "Film thickness",
+          "type": "number",
+          "default": 105,
+          "required": true,
+          "minimum": 0,
+          "maximum": 900,
+          "step": 1,
+          "description": "Oxide thickness in nanometres at full heat."
+        },
+        {
+          "name": "ior",
+          "label": "Film index",
+          "type": "number",
+          "default": 2.4,
+          "required": true,
+          "minimum": 1.3,
+          "maximum": 3,
+          "step": 0.001,
+          "description": "Refractive index of the oxide; about 2.4 for titanium dioxide."
+        },
+        {
+          "name": "strength",
+          "label": "Strength",
+          "type": "number",
+          "default": 0.75,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Saturation of the interference colours."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_heat_tint"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.micro",
+      "nativeId": "tk_micro",
+      "displayName": "Micro Surface",
+      "category": "trim-kit/surface",
+      "description": "Tileable material grain for roughness and fine height: brushed metal, casting, orange peel, twill, hammered metal, scratches, leather, concrete, crinkled foil or bark.",
+      "semanticTags": [
+        "trim-kit",
+        "noise",
+        "roughness",
+        "detail",
+        "grain"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "grain_0",
+          "label": "Grain",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Greyscale grain centred on 0.5."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "kind",
+          "label": "Kind",
+          "type": "enum",
+          "default": 0,
+          "required": true,
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "description": "Type of grain. Options by index: 0=Brushed, 1=Cast grain, 2=Orange peel, 3=Twill fabric, 4=Hammered, 5=Scratches, 6=Leather, 7=Concrete, 8=Crinkled foil, 9=Bark."
+        },
+        {
+          "name": "scale",
+          "label": "Scale",
+          "type": "number",
+          "default": 64,
+          "required": true,
+          "minimum": 1,
+          "maximum": 1024,
+          "step": 1,
+          "description": "Repeats across the sheet."
+        },
+        {
+          "name": "contrast",
+          "label": "Contrast",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 4,
+          "step": 0.001,
+          "description": "Contrast around 0.5."
+        },
+        {
+          "name": "rng",
+          "label": "Seed",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "description": "Random seed."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_micro"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.panel-cells",
+      "nativeId": "tk_panel_cells",
+      "displayName": "Panel Cells",
+      "category": "trim-kit/layout",
+      "description": "Recursively splits a region into irregular rectangles, like hull plating. Always cuts the longer side and snaps to a design grid, so panels read as engineered instead of random.",
+      "semanticTags": [
+        "trim-kit",
+        "trim",
+        "layout",
+        "panels",
+        "greeble",
+        "bsp"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "cells_0",
+          "label": "Cells",
+          "dataType": "rgba",
+          "required": false,
+          "description": "Cell under the pixel: centre XY and half size XY, in sheet UV."
+        },
+        {
+          "name": "random_per_cell_1",
+          "label": "Random per cell",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "A stable random value per panel."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "y0",
+          "label": "Top V",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Top edge of the region in sheet V (0 = top of sheet)."
+        },
+        {
+          "name": "y1",
+          "label": "Bottom V",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Bottom edge of the region in sheet V."
+        },
+        {
+          "name": "cols",
+          "label": "Start columns",
+          "type": "number",
+          "default": 2,
+          "required": true,
+          "minimum": 1,
+          "maximum": 32,
+          "step": 1,
+          "description": "Regular columns before splitting."
+        },
+        {
+          "name": "rows",
+          "label": "Start rows",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 1,
+          "maximum": 32,
+          "step": 1,
+          "description": "Regular rows before splitting."
+        },
+        {
+          "name": "depth",
+          "label": "Split depth",
+          "type": "number",
+          "default": 4,
+          "required": true,
+          "minimum": 0,
+          "maximum": 9,
+          "step": 1,
+          "description": "How many times each cell may split."
+        },
+        {
+          "name": "chance",
+          "label": "Split chance",
+          "type": "number",
+          "default": 0.8,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Chance that a cell keeps splitting at each level."
+        },
+        {
+          "name": "snap",
+          "label": "Design grid",
+          "type": "number",
+          "default": 64,
+          "required": true,
+          "minimum": 4,
+          "maximum": 512,
+          "step": 1,
+          "description": "Cuts snap to this many lines across the sheet."
+        },
+        {
+          "name": "smallest",
+          "label": "Smallest side",
+          "type": "number",
+          "default": 0.03,
+          "required": true,
+          "minimum": 0.002,
+          "maximum": 0.5,
+          "step": 0.001,
+          "description": "Cells never get narrower than this."
+        },
+        {
+          "name": "largest",
+          "label": "Largest side",
+          "type": "number",
+          "default": 0.25,
+          "required": true,
+          "minimum": 0.01,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Cells longer than this always split again."
+        },
+        {
+          "name": "rng",
+          "label": "Seed",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "description": "Layout seed. Link several nodes to one control to keep them in register."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_panel_cells"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.pipes",
+      "nativeId": "tk_pipes",
+      "displayName": "Pipes & Cables",
+      "category": "trim-kit/height",
+      "description": "Lays parallel pipes, corrugated hoses, braided cable or sagging wires along U. Cross-sections are true circles for the chosen relief, and nearer runs overlap farther ones.",
+      "semanticTags": [
+        "trim-kit",
+        "pipe",
+        "cable",
+        "hose",
+        "height",
+        "greeble"
+      ],
+      "inputs": [
+        {
+          "name": "h",
+          "label": "Height so far",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Height so far. 0.5 is the sheet's zero plane."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "height_0",
+          "label": "Height",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Height with the runs laid on top."
+        },
+        {
+          "name": "mask_1",
+          "label": "Mask",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Where a run is visible."
+        },
+        {
+          "name": "random_per_run_2",
+          "label": "Random per run",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "A stable random value per run."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "y0",
+          "label": "Top V",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Top edge of the strip in sheet V."
+        },
+        {
+          "name": "y1",
+          "label": "Bottom V",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Bottom edge of the strip in sheet V."
+        },
+        {
+          "name": "kind",
+          "label": "Kind",
+          "type": "enum",
+          "default": 0,
+          "required": true,
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "description": "Surface of each run. Options by index: 0=Smooth pipe, 1=Corrugated hose, 2=Braided cable, 3=Flanged pipe, 4=Loose wires."
+        },
+        {
+          "name": "count",
+          "label": "Runs",
+          "type": "number",
+          "default": 3,
+          "required": true,
+          "minimum": 1,
+          "maximum": 24,
+          "step": 1,
+          "description": "Number of parallel runs."
+        },
+        {
+          "name": "radius",
+          "label": "Radius",
+          "type": "number",
+          "default": 0.4,
+          "required": true,
+          "minimum": 0.05,
+          "maximum": 1.5,
+          "step": 0.001,
+          "description": "Radius relative to the spacing between runs."
+        },
+        {
+          "name": "sag",
+          "label": "Wander",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 2,
+          "step": 0.001,
+          "description": "Sideways wander, in run spacings."
+        },
+        {
+          "name": "rings",
+          "label": "Rings / twists",
+          "type": "number",
+          "default": 24,
+          "required": true,
+          "minimum": 1,
+          "maximum": 512,
+          "step": 1,
+          "description": "Corrugations, twists or flanges across the sheet."
+        },
+        {
+          "name": "relief",
+          "label": "Relief",
+          "type": "number",
+          "default": 0.04,
+          "required": true,
+          "minimum": 0.001,
+          "maximum": 0.5,
+          "step": 0.001,
+          "description": "Must match the PBR Finish relief so pipes stay round."
+        },
+        {
+          "name": "floor",
+          "label": "Floor height",
+          "type": "number",
+          "default": 0.2,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Height of the channel the runs sit on."
+        },
+        {
+          "name": "rng",
+          "label": "Seed",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "description": "Random seed."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_pipes"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.place",
+      "nativeId": "tk_place",
+      "displayName": "Place SDF in Cells",
+      "category": "trim-kit/sdf",
+      "description": "Stamps any Material Maker 2D SDF, drawn in its usual 0..1 square, into every cell without stretching it and with its distances corrected to sheet units.",
+      "semanticTags": [
+        "trim-kit",
+        "sdf",
+        "instance",
+        "place"
+      ],
+      "inputs": [
+        {
+          "name": "src",
+          "label": "Shape to stamp, authored in a 0",
+          "dataType": "sdf2d",
+          "required": false,
+          "description": "Shape to stamp, authored in a 0..1 square."
+        },
+        {
+          "name": "cells",
+          "label": "Cells from Strip Cells or Panel Cells",
+          "dataType": "rgba",
+          "required": false,
+          "description": "Cells from Strip Cells or Panel Cells."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "placed_sdf_0",
+          "label": "Placed SDF",
+          "dataType": "sdf2d",
+          "required": false,
+          "description": "Signed distance in sheet units."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "scale",
+          "label": "Scale",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0.05,
+          "maximum": 4,
+          "step": 0.001,
+          "description": "Size relative to the cell's short side."
+        },
+        {
+          "name": "keep",
+          "label": "Keep",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Fraction of the cells that get the shape."
+        },
+        {
+          "name": "turn",
+          "label": "Random quarter turns",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 1,
+          "description": "1 rotates each copy by a random multiple of 90 degrees."
+        },
+        {
+          "name": "rng",
+          "label": "Seed",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "description": "Layout seed. Link several nodes to one control to keep them in register."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_place"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.place-image",
+      "nativeId": "tk_place_image",
+      "displayName": "Place Image in Cells",
+      "category": "trim-kit/layout",
+      "description": "Stamps a colour image (text, poster, screen) into every cell, stretched to the cell. Outputs the image and its mask.",
+      "semanticTags": [
+        "trim-kit",
+        "decal",
+        "poster",
+        "text",
+        "place"
+      ],
+      "inputs": [
+        {
+          "name": "src",
+          "label": "Image in a 0",
+          "dataType": "rgba",
+          "required": false,
+          "description": "Image in a 0..1 square."
+        },
+        {
+          "name": "cells",
+          "label": "Cells from Strip Cells or Panel Cells",
+          "dataType": "rgba",
+          "required": false,
+          "description": "Cells from Strip Cells or Panel Cells."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image_0",
+          "label": "Image",
+          "dataType": "rgba",
+          "required": false,
+          "description": "The stamped image."
+        },
+        {
+          "name": "mask_1",
+          "label": "Mask",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Where the image is."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "inset",
+          "label": "Inset",
+          "type": "number",
+          "default": 0.002,
+          "required": true,
+          "minimum": 0,
+          "maximum": 0.1,
+          "step": 0.0001,
+          "description": "Margin inside the cell."
+        },
+        {
+          "name": "keep",
+          "label": "Keep",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Fraction of the cells that get the image."
+        },
+        {
+          "name": "rng",
+          "label": "Seed",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "description": "Layout seed. Link several nodes to one control to keep them in register."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_place_image"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.plant",
+      "nativeId": "tk_plant",
+      "displayName": "Plant Card",
+      "category": "trim-kit/foliage",
+      "description": "Draws one plant element into a rectangle of an atlas: a leafy branch, fern frond, conifer spray, rosette flower, grass tuft or single leaf. Leaves are distance fields, so colour already bleeds past the silhouette and the alpha stays crisp in mips. Chain cards to fill the atlas.",
+      "semanticTags": [
+        "trim-kit",
+        "foliage",
+        "leaf",
+        "branch",
+        "alpha",
+        "atlas"
+      ],
+      "inputs": [
+        {
+          "name": "alb",
+          "label": "Colour of the atlas so far",
+          "dataType": "color",
+          "required": false,
+          "description": "Colour of the atlas so far."
+        },
+        {
+          "name": "surf",
+          "label": "Surface data of the atlas so far",
+          "dataType": "rgba",
+          "required": false,
+          "description": "Surface data of the atlas so far."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "colour_0",
+          "label": "Colour",
+          "dataType": "color",
+          "required": false,
+          "description": "Leaf colour, extended past the silhouette."
+        },
+        {
+          "name": "surface_data_1",
+          "label": "Surface data",
+          "dataType": "rgba",
+          "required": false,
+          "description": "R height, G signed distance to the silhouette, B translucency, A roughness."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "x0",
+          "label": "Left U",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Left edge of the card."
+        },
+        {
+          "name": "x1",
+          "label": "Right U",
+          "type": "number",
+          "default": 0.25,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Right edge."
+        },
+        {
+          "name": "y0",
+          "label": "Top V",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Top edge."
+        },
+        {
+          "name": "y1",
+          "label": "Bottom V",
+          "type": "number",
+          "default": 0.5,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Bottom edge; stems start here."
+        },
+        {
+          "name": "form",
+          "label": "Growth form",
+          "type": "enum",
+          "default": 0,
+          "required": true,
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "description": "How leaves are arranged. Options by index: 0=Leafy branch, 1=Bough, 2=Fern frond, 3=Rosette, 4=Grass tuft, 5=Single leaf."
+        },
+        {
+          "name": "leaf",
+          "label": "Leaf shape",
+          "type": "enum",
+          "default": 0,
+          "required": true,
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "description": "Outline of each leaf. Options by index: 0=Lance, 1=Oval, 2=Heart, 3=Lobed, 4=Serrated, 5=Pinnate, 6=Needle, 7=Spoon petal."
+        },
+        {
+          "name": "count",
+          "label": "Leaves",
+          "type": "number",
+          "default": 14,
+          "required": true,
+          "minimum": 1,
+          "maximum": 40,
+          "step": 1,
+          "description": "Leaves per stem."
+        },
+        {
+          "name": "stems",
+          "label": "Side stems",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 1,
+          "maximum": 9,
+          "step": 1,
+          "description": "Side twigs for boughs, rings for rosettes."
+        },
+        {
+          "name": "size",
+          "label": "Leaf length",
+          "type": "number",
+          "default": 0.35,
+          "required": true,
+          "minimum": 0.02,
+          "maximum": 1.2,
+          "step": 0.001,
+          "description": "Relative to the card height."
+        },
+        {
+          "name": "width",
+          "label": "Leaf width",
+          "type": "number",
+          "default": 0.3,
+          "required": true,
+          "minimum": 0.02,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Relative to leaf length."
+        },
+        {
+          "name": "angle",
+          "label": "Leaf angle",
+          "type": "number",
+          "default": 55,
+          "required": true,
+          "minimum": 0,
+          "maximum": 120,
+          "step": 1,
+          "description": "Degrees away from the stem."
+        },
+        {
+          "name": "bend",
+          "label": "Stem bend",
+          "type": "number",
+          "default": 0.1,
+          "required": true,
+          "minimum": -1,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Sideways curve of the stem."
+        },
+        {
+          "name": "droop",
+          "label": "Leaf droop",
+          "type": "number",
+          "default": 0.15,
+          "required": true,
+          "minimum": -1,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Curl along each leaf."
+        },
+        {
+          "name": "chaos",
+          "label": "Variation",
+          "type": "number",
+          "default": 0.3,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Random size, angle and tone."
+        },
+        {
+          "name": "stem",
+          "label": "Stem width",
+          "type": "number",
+          "default": 0.006,
+          "required": true,
+          "minimum": 0,
+          "maximum": 0.1,
+          "step": 0.0001,
+          "description": "Relative to the card height."
+        },
+        {
+          "name": "color",
+          "label": "Young colour",
+          "type": "color",
+          "default": {
+            "kind": "color",
+            "r": 0.498039,
+            "g": 0.580392,
+            "b": 0.270588,
+            "a": 1
+          },
+          "required": true,
+          "description": "Colour of fresh leaves."
+        },
+        {
+          "name": "color2",
+          "label": "Old colour",
+          "type": "color",
+          "default": {
+            "kind": "color",
+            "r": 0.301961,
+            "g": 0.384314,
+            "b": 0.192157,
+            "a": 1
+          },
+          "required": true,
+          "description": "Colour of older leaves."
+        },
+        {
+          "name": "stem_color",
+          "label": "Stem / vein colour",
+          "type": "color",
+          "default": {
+            "kind": "color",
+            "r": 0.552941,
+            "g": 0.517647,
+            "b": 0.313725,
+            "a": 1
+          },
+          "required": true,
+          "description": "Stem and vein colour."
+        },
+        {
+          "name": "dead",
+          "label": "Browning",
+          "type": "number",
+          "default": 0.15,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Dry tips and edges."
+        },
+        {
+          "name": "rng",
+          "label": "Seed",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "description": "Random seed."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_plant"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.profile",
+      "nativeId": "tk_profile",
+      "displayName": "Extruded Profile",
+      "category": "trim-kit/height",
+      "description": "Adds a cross-section extruded along U inside a strip: half round, cove, ogee, 45 degree edge trim, fins or rails. These are the strips you map onto mesh edges.",
+      "semanticTags": [
+        "trim-kit",
+        "trim",
+        "height",
+        "molding",
+        "edge"
+      ],
+      "inputs": [
+        {
+          "name": "h",
+          "label": "Height so far",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Height so far. 0.5 is the sheet's zero plane."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "height_0",
+          "label": "Height",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Height with the profile added."
+        },
+        {
+          "name": "mask_1",
+          "label": "Mask",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Strip mask without the gutter."
+        },
+        {
+          "name": "profile_2",
+          "label": "Profile",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "The bare 0..1 profile."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "y0",
+          "label": "Top V",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Top edge of the strip in sheet V."
+        },
+        {
+          "name": "y1",
+          "label": "Bottom V",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Bottom edge of the strip in sheet V."
+        },
+        {
+          "name": "profile",
+          "label": "Profile",
+          "type": "enum",
+          "default": 0,
+          "required": true,
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "description": "Cross-section. Options by index: 0=Half round, 1=Cove, 2=Ogee, 3=45 edge trim, 4=Steps, 5=Fins, 6=Double rail."
+        },
+        {
+          "name": "amount",
+          "label": "Amount",
+          "type": "number",
+          "default": 0.2,
+          "required": true,
+          "minimum": -1,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Height of the profile; negative cuts."
+        },
+        {
+          "name": "count",
+          "label": "Repeats",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 1,
+          "maximum": 64,
+          "step": 1,
+          "description": "Repeats the profile down the strip."
+        },
+        {
+          "name": "gutter",
+          "label": "Gutter",
+          "type": "number",
+          "default": 0.001,
+          "required": true,
+          "minimum": 0,
+          "maximum": 0.05,
+          "step": 0.0001,
+          "description": "Flat margin at both strip edges so mips do not bleed."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_profile"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.sdf-layer",
+      "nativeId": "tk_sdf_layer",
+      "displayName": "SDF Layer",
+      "category": "trim-kit/height",
+      "description": "One modelling step: raises, cuts or engraves an SDF shape into the height with an exact bevel. Chain these left to right like a modifier stack. No blur, so edges stay sharp at 4K and 8K.",
+      "semanticTags": [
+        "trim-kit",
+        "sdf",
+        "height",
+        "bevel",
+        "boolean",
+        "stack"
+      ],
+      "inputs": [
+        {
+          "name": "h",
+          "label": "Height so far",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Height so far. 0.5 is the sheet's zero plane."
+        },
+        {
+          "name": "sdf",
+          "label": "Shape to apply",
+          "dataType": "sdf2d",
+          "required": false,
+          "description": "Shape to apply."
+        },
+        {
+          "name": "vary",
+          "label": "Optional random per cell, used by Height variation",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Optional random per cell, used by Height variation."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "height_0",
+          "label": "Height",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Height after this step."
+        },
+        {
+          "name": "mask_1",
+          "label": "Mask",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Anti-aliased mask of the shape."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "op",
+          "label": "Operation",
+          "type": "enum",
+          "default": 0,
+          "required": true,
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "description": "How the shape changes the height. Options by index: 0=Raise, 1=Cut, 2=Engrave outline, 3=Raise to level, 4=Cut to level."
+        },
+        {
+          "name": "amount",
+          "label": "Amount",
+          "type": "number",
+          "default": 0.1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Height change; for the level operations, the absolute height."
+        },
+        {
+          "name": "bevel",
+          "label": "Bevel width",
+          "type": "number",
+          "default": 0.002,
+          "required": true,
+          "minimum": 0.0002,
+          "maximum": 0.2,
+          "step": 0.0001,
+          "description": "Bevel width in sheet UV, measured inward from the shape edge."
+        },
+        {
+          "name": "profile",
+          "label": "Bevel profile",
+          "type": "enum",
+          "default": 0,
+          "required": true,
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "description": "Cross-section of the bevel. Options by index: 0=Chamfer, 1=Round, 2=Cove, 3=Smooth, 4=Double step."
+        },
+        {
+          "name": "offset",
+          "label": "Grow",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": -0.1,
+          "maximum": 0.1,
+          "step": 0.0001,
+          "description": "Grows or shrinks the shape before applying it."
+        },
+        {
+          "name": "line",
+          "label": "Outline width",
+          "type": "number",
+          "default": 0.001,
+          "required": true,
+          "minimum": 0.0002,
+          "maximum": 0.05,
+          "step": 0.0001,
+          "description": "Groove half width for Engrave outline."
+        },
+        {
+          "name": "variation",
+          "label": "Height variation",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "How much the random per cell input scales the amount."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_sdf_layer"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.strip-cells",
+      "nativeId": "tk_strip_cells",
+      "displayName": "Strip Cells",
+      "category": "trim-kit/layout",
+      "description": "Splits a horizontal strip into an even grid of cells that tiles in U. Feed the cells into Shape in Cells, Glyphs in Cells or Place SDF.",
+      "semanticTags": [
+        "trim-kit",
+        "trim",
+        "layout",
+        "grid"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "cells_0",
+          "label": "Cells",
+          "dataType": "rgba",
+          "required": false,
+          "description": "Cell under the pixel: centre XY and half size XY, in sheet UV."
+        },
+        {
+          "name": "random_per_cell_1",
+          "label": "Random per cell",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "A stable random value per cell."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "y0",
+          "label": "Top V",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Top edge of the region in sheet V (0 = top of sheet)."
+        },
+        {
+          "name": "y1",
+          "label": "Bottom V",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.0001,
+          "description": "Bottom edge of the region in sheet V."
+        },
+        {
+          "name": "cols",
+          "label": "Columns",
+          "type": "number",
+          "default": 8,
+          "required": true,
+          "minimum": 1,
+          "maximum": 256,
+          "step": 1,
+          "description": "Cells across the full sheet width (integer keeps U tiling)."
+        },
+        {
+          "name": "rows",
+          "label": "Rows",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 1,
+          "maximum": 128,
+          "step": 1,
+          "description": "Cells down the region."
+        },
+        {
+          "name": "stagger",
+          "label": "Row stagger",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Offsets every second row by this fraction of a cell."
+        },
+        {
+          "name": "rng",
+          "label": "Seed",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "description": "Layout seed. Link several nodes to one control to keep them in register."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_strip_cells"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.substrate",
+      "nativeId": "tk_substrate",
+      "displayName": "PBR Substrate",
+      "category": "trim-kit/material",
+      "description": "The bottom of the material stack: a measured metal or a plausible dielectric. Metallic is always 0 or 1 and base colours come from reflectance charts.",
+      "semanticTags": [
+        "trim-kit",
+        "pbr",
+        "metal",
+        "base",
+        "material"
+      ],
+      "inputs": [
+        {
+          "name": "grain",
+          "label": "Micro Surface grain; drives roughness and slight tone",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Micro Surface grain; drives roughness and slight tone."
+        },
+        {
+          "name": "vary",
+          "label": "Random per panel for tone and roughness shifts",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Random per panel for tone and roughness shifts."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "base_colour_0",
+          "label": "Base colour",
+          "dataType": "color",
+          "required": false,
+          "description": "sRGB base colour."
+        },
+        {
+          "name": "rough_metal_coat_1",
+          "label": "Rough / Metal / Coat",
+          "dataType": "color",
+          "required": false,
+          "description": "R roughness, G metallic, B coat thickness."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "preset",
+          "label": "Material",
+          "type": "enum",
+          "default": 1,
+          "required": true,
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "description": "Measured material. Options by index: 0=Iron, 1=Steel, 2=Aluminium, 3=Titanium, 4=Copper, 5=Bronze, 6=Brass, 7=Gold, 8=Inconel, 9=Rubber, 10=White ceramic, 11=Concrete, 12=Black polymer, 13=Sandstone, 14=Dark glass, 15=Leather."
+        },
+        {
+          "name": "tint",
+          "label": "Tint",
+          "type": "color",
+          "default": {
+            "kind": "color",
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "required": true,
+          "description": "Multiplies the measured colour. Keep it near white for metals."
+        },
+        {
+          "name": "rough",
+          "label": "Roughness offset",
+          "type": "number",
+          "default": 0,
+          "required": true,
+          "minimum": -0.5,
+          "maximum": 0.5,
+          "step": 0.001,
+          "description": "Shifts the preset roughness."
+        },
+        {
+          "name": "grain_rough",
+          "label": "Grain in roughness",
+          "type": "number",
+          "default": 0.2,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "How much the grain changes roughness."
+        },
+        {
+          "name": "grain_tone",
+          "label": "Grain in colour",
+          "type": "number",
+          "default": 0.06,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "How much the grain changes the colour."
+        },
+        {
+          "name": "panel_tone",
+          "label": "Panel variation",
+          "type": "number",
+          "default": 0.05,
+          "required": true,
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.001,
+          "description": "Per panel tone and roughness differences."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_substrate"
+        ]
+      },
+      "safety": "safe"
+    },
+    {
+      "typeId": "mm.kit.surface-masks",
+      "nativeId": "tk_surface_masks",
+      "displayName": "Surface Masks",
+      "category": "trim-kit/surface",
+      "description": "Reads a buffered height once and returns every mask the finish needs: exposed edges, cavities, ambient occlusion and broad edge falloff. Relief aware, so results do not change with height scale. Buffer the output.",
+      "semanticTags": [
+        "trim-kit",
+        "mask",
+        "curvature",
+        "ao",
+        "cavity",
+        "wear"
+      ],
+      "inputs": [
+        {
+          "name": "h",
+          "label": "Buffered height (32 bit buffer recommended)",
+          "dataType": "grayscale",
+          "required": false,
+          "description": "Buffered height (32 bit buffer recommended)."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "masks_0",
+          "label": "Masks",
+          "dataType": "rgba",
+          "required": false,
+          "description": "R exposed edges, G cavities, B ambient occlusion, A broad curvature."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "relief",
+          "label": "Relief",
+          "type": "number",
+          "default": 0.04,
+          "required": true,
+          "minimum": 0.001,
+          "maximum": 0.5,
+          "step": 0.001,
+          "description": "Real depth of the full 0..1 height range as a fraction of the sheet width. Use one value for the whole material."
+        },
+        {
+          "name": "edge_width",
+          "label": "Edge width",
+          "type": "number",
+          "default": 0.0012,
+          "required": true,
+          "minimum": 0.0002,
+          "maximum": 0.02,
+          "step": 0.0001,
+          "description": "Radius used to find exposed edges, in sheet UV."
+        },
+        {
+          "name": "ao_radius",
+          "label": "AO radius",
+          "type": "number",
+          "default": 0.02,
+          "required": true,
+          "minimum": 0.001,
+          "maximum": 0.2,
+          "step": 0.001,
+          "description": "Occlusion search radius in sheet UV."
+        },
+        {
+          "name": "ao_strength",
+          "label": "AO strength",
+          "type": "number",
+          "default": 1,
+          "required": true,
+          "minimum": 0,
+          "maximum": 3,
+          "step": 0.001,
+          "description": "Multiplies the occlusion."
+        }
+      ],
+      "relativeCost": "unknown",
+      "compatibility": {
+        "minMaterialMakerVersion": "1.7",
+        "aliases": [
+          "tk_surface_masks"
+        ]
+      },
+      "safety": "safe"
+    }
+  ]
+}

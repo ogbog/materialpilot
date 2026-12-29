@@ -3,6 +3,9 @@ extends Node
 var _revisions: Dictionary = {}
 var _idempotency: Dictionary = {}
 
+const KIT_PREFIX := "tk_"
+const KIT_DIRECTORY := "res://addons/materialpilot/kit/"
+
 func get_material_maker_version() -> String:
 	# Material Maker stores its release in application/config/actual_release ("1.8").
 	for key in ["application/config/actual_release", "application/config/release", "application/config/version"]:
@@ -379,6 +382,16 @@ func _apply_operation(graph, operation: Dictionary, temporary_native_ids: Dictio
 				"parameters": operation.get("parameters", {}).duplicate(true),
 				"node_position": operation.get("position", {"x": 0, "y": 0})
 			}
+			var display_name := str(operation.get("displayName", "")).strip_edges()
+			if display_name != "":
+				data.name = _readable_native_name(display_name)
+			if data.type.begins_with(KIT_PREFIX):
+				var kit_error = _apply_kit_template(data, display_name)
+				if kit_error != null:
+					return kit_error
+			if data.type == "buffer":
+				# Version 2 is Material Maker's current buffer (filter, mipmap, 32 bits).
+				data.version = 2
 			if operation.has("genericSize"):
 				data.generic_size = clampi(int(operation.genericSize), 1, 32)
 			if operation.has("comment"):
@@ -498,6 +511,43 @@ func _apply_operation(graph, operation: Dictionary, temporary_native_ids: Dictio
 				return selection_error
 		_:
 			return _error(-32602, "Unsupported graph operation: " + type)
+	return null
+
+## Turns a display name into a valid, readable Material Maker node name ("Cut vent slots" -> "cut_vent_slots").
+func _readable_native_name(display_name: String) -> String:
+	var regex := RegEx.create_from_string("[^a-z0-9]+")
+	var slug := regex.sub(display_name.to_lower(), "_", true).trim_prefix("_").trim_suffix("_").left(48)
+	if slug == "" or slug[0].is_valid_int():
+		slug = "node_" + slug
+	return slug
+
+## Trim Kit nodes are reviewed shader templates shipped with this addon. Only their ids cross the
+## bridge, never GLSL, so clients still cannot write custom shaders. The template is saved inline,
+## which keeps the .ptex portable to a Material Maker without this addon.
+func _apply_kit_template(data: Dictionary, display_name: String):
+	var kit_id: String = data.type
+	if !RegEx.create_from_string("^tk_[a-z0-9_]+$").search(kit_id):
+		return _error(-32602, "INVALID_KIT_NODE")
+	var path := KIT_DIRECTORY + kit_id + ".mmg"
+	if !FileAccess.file_exists(path):
+		return _error(-32602, "KIT_NODE_NOT_INSTALLED", {"kit": kit_id})
+	var template = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if !(template is Dictionary) or !template.has("shader_model"):
+		return _error(-32020, "Invalid kit template " + kit_id)
+	var parameters: Dictionary = template.parameters.duplicate(true)
+	for parameter in data.parameters:
+		if !parameters.has(parameter):
+			return _error(-32602, "INVALID_PARAMETER", {"kit": kit_id, "parameter": parameter})
+		parameters[parameter] = data.parameters[parameter]
+	for parameter in parameters:
+		if parameters[parameter] is Dictionary and parameters[parameter].has("r") and !parameters[parameter].has("type"):
+			parameters[parameter].type = "Color"
+	data.type = "shader"
+	data.parameters = parameters
+	data.seed_int = 0
+	data.shader_model = template.shader_model
+	if display_name != "":
+		data.shader_model.name = "%s  [%s]" % [display_name, template.shader_model.name]
 	return null
 
 func _structurally_valid(graph) -> bool:

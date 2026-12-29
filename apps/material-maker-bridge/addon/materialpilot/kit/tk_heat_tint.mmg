@@ -1,0 +1,109 @@
+{
+	"name": "tk_heat_tint",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"film": 105,
+		"ior": 2.4,
+		"strength": 0.75
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Heat Tint",
+		"kit": "tk_heat_tint",
+		"group": "material",
+		"tags": [
+			"pbr",
+			"metal",
+			"titanium",
+			"thruster",
+			"iridescent"
+		],
+		"shortdesc": "Heat Tint",
+		"longdesc": "Thin-film oxide colours on heated titanium or steel. Straw, purple, blue and green appear in the order they do on real metal as the oxide thickens.",
+		"global": "vec3 tk_heat_tint__film(float nm, float n) { vec3 l = vec3(630.0, 532.0, 465.0); return 0.5+0.5*cos(12.5663706*n*nm/l); }",
+		"instance": "",
+		"code": "float $(name_uv)_t = clamp($heat($uv), 0.0, 1.0); vec3 $(name_uv)_m = $rmh($uv);",
+		"inputs": [
+			{
+				"name": "alb",
+				"label": "",
+				"type": "rgb",
+				"default": "vec3(0.5)",
+				"shortdesc": "Base colour so far",
+				"longdesc": "Base colour so far."
+			},
+			{
+				"name": "rmh",
+				"label": "",
+				"type": "rgb",
+				"default": "vec3(0.5, 0.0, 0.0)",
+				"shortdesc": "Roughness, metallic and coat thickness so far, packed in RGB",
+				"longdesc": "Roughness, metallic and coat thickness so far, packed in RGB."
+			},
+			{
+				"name": "heat",
+				"label": "",
+				"type": "f",
+				"default": "$uv.x",
+				"shortdesc": "0 is cold, 1 is the hottest",
+				"longdesc": "0 is cold, 1 is the hottest."
+			}
+		],
+		"outputs": [
+			{
+				"type": "rgb",
+				"rgb": "$alb($uv)*mix(vec3(1.0), 0.14+0.86*pow(tk_heat_tint__film($(name_uv)_t*$film, $ior), vec3(1.5)), $strength*$(name_uv)_m.y*smoothstep(0.0, 0.15, $(name_uv)_t))",
+				"shortdesc": "Base colour",
+				"longdesc": "Tinted metal colour."
+			},
+			{
+				"type": "rgb",
+				"rgb": "$(name_uv)_m+vec3(0.08*$(name_uv)_t*$(name_uv)_m.y, 0.0, 0.0)",
+				"shortdesc": "Rough / Metal / Coat",
+				"longdesc": "Slightly rougher where hot."
+			}
+		],
+		"parameters": [
+			{
+				"name": "film",
+				"label": "Film thickness",
+				"type": "float",
+				"default": 105,
+				"min": 0,
+				"max": 900,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Film thickness",
+				"longdesc": "Oxide thickness in nanometres at full heat."
+			},
+			{
+				"name": "ior",
+				"label": "Film index",
+				"type": "float",
+				"default": 2.4,
+				"min": 1.3,
+				"max": 3,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Film index",
+				"longdesc": "Refractive index of the oxide; about 2.4 for titanium dioxide."
+			},
+			{
+				"name": "strength",
+				"label": "Strength",
+				"type": "float",
+				"default": 0.75,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Strength",
+				"longdesc": "Saturation of the interference colours."
+			}
+		]
+	}
+}

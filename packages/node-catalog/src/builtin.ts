@@ -634,6 +634,73 @@ export const builtinNodeDescriptors: readonly NodeTypeDescriptor[] = [
     safety: "safe"
   },
   {
+    typeId: "mm.workflow.buffer",
+    nativeId: "buffer",
+    displayName: "Buffer",
+    category: "workflow",
+    description:
+      "Renders its input to a texture once. Put it before anything that samples its input many times (masks, normals, blurs) and before a wide fan-out. Use 32 bits for heights.",
+    semanticTags: ["performance", "cache", "height"],
+    inputs: [
+      {
+        name: "in",
+        label: "Input",
+        dataType: "rgba",
+        required: true,
+        description: "Image to cache"
+      }
+    ],
+    outputs: [
+      {
+        name: "output",
+        label: "Output",
+        dataType: "rgba",
+        required: false,
+        description: "Cached image"
+      }
+    ],
+    parameters: [
+      {
+        name: "size",
+        label: "Size",
+        type: "integer",
+        default: 11,
+        required: true,
+        minimum: 4,
+        maximum: 13,
+        step: 1,
+        description: "Resolution as a power of two (12 = 4096 px)"
+      },
+      {
+        name: "filter",
+        label: "Filter",
+        type: "boolean",
+        default: true,
+        required: false,
+        description: "Linear filtering"
+      },
+      {
+        name: "mipmap",
+        label: "Mipmap",
+        type: "boolean",
+        default: false,
+        required: false,
+        description: "Generate mipmaps"
+      },
+      {
+        name: "f32",
+        label: "32 bits",
+        type: "boolean",
+        default: false,
+        required: false,
+        description: "Store 32-bit floats; avoids stair-stepping in 4K normals"
+      }
+    ],
+    relativeCost: "medium",
+    compatibility: { minMaterialMakerVersion: "1.7", aliases: ["buffer"] },
+    safety: "safe"
+  },
+  {
     typeId: "mm.workflow.auto-export",
     nativeId: "autoexport",
     displayName: "Auto Export",

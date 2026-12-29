@@ -1,0 +1,107 @@
+{
+	"name": "tk_place",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"scale": 1,
+		"keep": 1,
+		"turn": 0,
+		"rng": 1
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Place SDF in Cells",
+		"kit": "tk_place",
+		"group": "sdf",
+		"tags": [
+			"sdf",
+			"instance",
+			"place"
+		],
+		"shortdesc": "Place SDF in Cells",
+		"longdesc": "Stamps any Material Maker 2D SDF, drawn in its usual 0..1 square, into every cell without stretching it and with its distances corrected to sheet units.",
+		"global": "float tk_place__h(vec2 p) { vec3 q = fract(vec3(p.xyx)*0.1031); q += dot(q, q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nfloat tk_place__h3(vec2 p, float s) { return tk_place__h(p+vec2(s*17.31+3.7, s*7.93+11.1)); }\nfloat tk_place__wrap(float x) { return x-floor(x+0.5); }\nvec2 tk_place__rot(vec2 p, float a) { float c = cos(a); float s = sin(a); return vec2(c*p.x+s*p.y, -s*p.x+c*p.y); }\nvec2 tk_place__cell_p(vec2 uv, vec4 c) { return vec2(tk_place__wrap(uv.x-c.x), uv.y-c.y); }\nfloat tk_place__cell_id(vec4 c, float s) { return tk_place__h3(floor(c.xy*4096.0+0.5), s); }",
+		"instance": "",
+		"code": "vec4 $(name_uv)_c = $cells($uv);\nfloat $(name_uv)_s = 2.0*min($(name_uv)_c.z, $(name_uv)_c.w)*$scale;\nvec2 $(name_uv)_p = tk_place__rot(tk_place__cell_p($uv, $(name_uv)_c), $turn*1.57079633*floor(4.0*tk_place__cell_id($(name_uv)_c, $rng+8.0)))/$(name_uv)_s;\nfloat $(name_uv)_o = max(abs($(name_uv)_p.x), abs($(name_uv)_p.y))-0.5;\nfloat $(name_uv)_d = tk_place__cell_id($(name_uv)_c, $rng) > $keep ? 0.05 : ($(name_uv)_o > 0.5 ? $(name_uv)_o : $src(clamp($(name_uv)_p, vec2(-1.0), vec2(1.0))+vec2(0.5)))*$(name_uv)_s;",
+		"inputs": [
+			{
+				"name": "src",
+				"label": "",
+				"type": "sdf2d",
+				"default": "length($uv-vec2(0.5))-0.4",
+				"shortdesc": "Shape to stamp, authored in a 0",
+				"longdesc": "Shape to stamp, authored in a 0..1 square.",
+				"function": true
+			},
+			{
+				"name": "cells",
+				"label": "",
+				"type": "rgba",
+				"default": "vec4(0.5, 0.5, 0.5, 0.5)",
+				"shortdesc": "Cells from Strip Cells or Panel Cells",
+				"longdesc": "Cells from Strip Cells or Panel Cells."
+			}
+		],
+		"outputs": [
+			{
+				"type": "sdf2d",
+				"sdf2d": "$(name_uv)_d",
+				"shortdesc": "Placed SDF",
+				"longdesc": "Signed distance in sheet units."
+			}
+		],
+		"parameters": [
+			{
+				"name": "scale",
+				"label": "Scale",
+				"type": "float",
+				"default": 1,
+				"min": 0.05,
+				"max": 4,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Scale",
+				"longdesc": "Size relative to the cell's short side."
+			},
+			{
+				"name": "keep",
+				"label": "Keep",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Keep",
+				"longdesc": "Fraction of the cells that get the shape."
+			},
+			{
+				"name": "turn",
+				"label": "Random quarter turns",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 1,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Random quarter turns",
+				"longdesc": "1 rotates each copy by a random multiple of 90 degrees."
+			},
+			{
+				"name": "rng",
+				"label": "Seed",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 100,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Seed",
+				"longdesc": "Layout seed. Link several nodes to one control to keep them in register."
+			}
+		]
+	}
+}

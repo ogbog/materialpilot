@@ -1,0 +1,207 @@
+{
+	"name": "tk_substrate",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"preset": 1,
+		"tint": {
+			"r": 1,
+			"g": 1,
+			"b": 1,
+			"a": 1
+		},
+		"rough": 0,
+		"grain_rough": 0.2,
+		"grain_tone": 0.06,
+		"panel_tone": 0.05
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "PBR Substrate",
+		"kit": "tk_substrate",
+		"group": "material",
+		"tags": [
+			"pbr",
+			"metal",
+			"base",
+			"material"
+		],
+		"shortdesc": "PBR Substrate",
+		"longdesc": "The bottom of the material stack: a measured metal or a plausible dielectric. Metallic is always 0 or 1 and base colours come from reflectance charts.",
+		"global": "void tk_substrate__preset(float t, out vec3 c, out float m, out float r) {\n\tc = vec3(0.7529, 0.7412, 0.7294); m = 1.0; r = 0.42;\n\tif (t > 0.5) { c = vec3(0.7843, 0.7765, 0.7608); m = 1.0; r = 0.32; }\n\tif (t > 1.5) { c = vec3(0.9529, 0.9569, 0.9608); m = 1.0; r = 0.35; }\n\tif (t > 2.5) { c = vec3(0.8078, 0.7843, 0.7608); m = 1.0; r = 0.38; }\n\tif (t > 3.5) { c = vec3(0.9843, 0.8471, 0.7216); m = 1.0; r = 0.3; }\n\tif (t > 4.5) { c = vec3(0.9255, 0.8000, 0.6196); m = 1.0; r = 0.38; }\n\tif (t > 5.5) { c = vec3(0.9569, 0.8941, 0.6784); m = 1.0; r = 0.28; }\n\tif (t > 6.5) { c = vec3(1.0000, 0.8627, 0.6157); m = 1.0; r = 0.22; }\n\tif (t > 7.5) { c = vec3(0.7765, 0.7529, 0.7216); m = 1.0; r = 0.4; }\n\tif (t > 8.5) { c = vec3(0.2078, 0.2078, 0.2078); m = 0.0; r = 0.82; }\n\tif (t > 9.5) { c = vec3(0.8706, 0.8627, 0.8392); m = 0.0; r = 0.28; }\n\tif (t > 10.5) { c = vec3(0.6275, 0.6157, 0.5882); m = 0.0; r = 0.9; }\n\tif (t > 11.5) { c = vec3(0.1882, 0.1882, 0.1961); m = 0.0; r = 0.55; }\n\tif (t > 12.5) { c = vec3(0.6941, 0.6275, 0.5020); m = 0.0; r = 0.9; }\n\tif (t > 13.5) { c = vec3(0.1255, 0.1333, 0.1490); m = 0.0; r = 0.06; }\n\tif (t > 14.5) { c = vec3(0.3608, 0.2353, 0.1647); m = 0.0; r = 0.6; }\n}",
+		"instance": "",
+		"code": "vec3 $(name_uv)_c; float $(name_uv)_m; float $(name_uv)_r; tk_substrate__preset($preset, $(name_uv)_c, $(name_uv)_m, $(name_uv)_r);\nfloat $(name_uv)_g = $grain($uv)-0.5; float $(name_uv)_v = $vary($uv)-0.5;\n$(name_uv)_c *= $tint.rgb*(1.0+$(name_uv)_g*$grain_tone*2.0+$(name_uv)_v*$panel_tone*2.0);\n$(name_uv)_r = clamp($(name_uv)_r+$rough+$(name_uv)_g*$grain_rough+$(name_uv)_v*$panel_tone, 0.04, 1.0);",
+		"inputs": [
+			{
+				"name": "grain",
+				"label": "",
+				"type": "f",
+				"default": "0.5",
+				"shortdesc": "Micro Surface grain; drives roughness and slight tone",
+				"longdesc": "Micro Surface grain; drives roughness and slight tone."
+			},
+			{
+				"name": "vary",
+				"label": "",
+				"type": "f",
+				"default": "0.5",
+				"shortdesc": "Random per panel for tone and roughness shifts",
+				"longdesc": "Random per panel for tone and roughness shifts."
+			}
+		],
+		"outputs": [
+			{
+				"type": "rgb",
+				"rgb": "$(name_uv)_c",
+				"shortdesc": "Base colour",
+				"longdesc": "sRGB base colour."
+			},
+			{
+				"type": "rgb",
+				"rgb": "vec3($(name_uv)_r, $(name_uv)_m, 0.0)",
+				"shortdesc": "Rough / Metal / Coat",
+				"longdesc": "R roughness, G metallic, B coat thickness."
+			}
+		],
+		"parameters": [
+			{
+				"name": "preset",
+				"label": "Material",
+				"type": "enum",
+				"default": 1,
+				"shortdesc": "Material",
+				"longdesc": "Measured material. Options by index: 0=Iron, 1=Steel, 2=Aluminium, 3=Titanium, 4=Copper, 5=Bronze, 6=Brass, 7=Gold, 8=Inconel, 9=Rubber, 10=White ceramic, 11=Concrete, 12=Black polymer, 13=Sandstone, 14=Dark glass, 15=Leather.",
+				"values": [
+					{
+						"name": "Iron",
+						"value": "0.0"
+					},
+					{
+						"name": "Steel",
+						"value": "1.0"
+					},
+					{
+						"name": "Aluminium",
+						"value": "2.0"
+					},
+					{
+						"name": "Titanium",
+						"value": "3.0"
+					},
+					{
+						"name": "Copper",
+						"value": "4.0"
+					},
+					{
+						"name": "Bronze",
+						"value": "5.0"
+					},
+					{
+						"name": "Brass",
+						"value": "6.0"
+					},
+					{
+						"name": "Gold",
+						"value": "7.0"
+					},
+					{
+						"name": "Inconel",
+						"value": "8.0"
+					},
+					{
+						"name": "Rubber",
+						"value": "9.0"
+					},
+					{
+						"name": "White ceramic",
+						"value": "10.0"
+					},
+					{
+						"name": "Concrete",
+						"value": "11.0"
+					},
+					{
+						"name": "Black polymer",
+						"value": "12.0"
+					},
+					{
+						"name": "Sandstone",
+						"value": "13.0"
+					},
+					{
+						"name": "Dark glass",
+						"value": "14.0"
+					},
+					{
+						"name": "Leather",
+						"value": "15.0"
+					}
+				]
+			},
+			{
+				"name": "tint",
+				"label": "Tint",
+				"type": "color",
+				"default": {
+					"r": 1,
+					"g": 1,
+					"b": 1,
+					"a": 1
+				},
+				"shortdesc": "Tint",
+				"longdesc": "Multiplies the measured colour. Keep it near white for metals."
+			},
+			{
+				"name": "rough",
+				"label": "Roughness offset",
+				"type": "float",
+				"default": 0,
+				"min": -0.5,
+				"max": 0.5,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Roughness offset",
+				"longdesc": "Shifts the preset roughness."
+			},
+			{
+				"name": "grain_rough",
+				"label": "Grain in roughness",
+				"type": "float",
+				"default": 0.2,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Grain in roughness",
+				"longdesc": "How much the grain changes roughness."
+			},
+			{
+				"name": "grain_tone",
+				"label": "Grain in colour",
+				"type": "float",
+				"default": 0.06,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Grain in colour",
+				"longdesc": "How much the grain changes the colour."
+			},
+			{
+				"name": "panel_tone",
+				"label": "Panel variation",
+				"type": "float",
+				"default": 0.05,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Panel variation",
+				"longdesc": "Per panel tone and roughness differences."
+			}
+		]
+	}
+}

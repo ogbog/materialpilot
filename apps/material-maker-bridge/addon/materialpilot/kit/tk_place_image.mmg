@@ -1,0 +1,101 @@
+{
+	"name": "tk_place_image",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"inset": 0.002,
+		"keep": 1,
+		"rng": 1
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Place Image in Cells",
+		"kit": "tk_place_image",
+		"group": "layout",
+		"tags": [
+			"decal",
+			"poster",
+			"text",
+			"place"
+		],
+		"shortdesc": "Place Image in Cells",
+		"longdesc": "Stamps a colour image (text, poster, screen) into every cell, stretched to the cell. Outputs the image and its mask.",
+		"global": "float tk_place_image__h(vec2 p) { vec3 q = fract(vec3(p.xyx)*0.1031); q += dot(q, q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nfloat tk_place_image__h3(vec2 p, float s) { return tk_place_image__h(p+vec2(s*17.31+3.7, s*7.93+11.1)); }\nfloat tk_place_image__wrap(float x) { return x-floor(x+0.5); }\nfloat tk_place_image__box(vec2 p, vec2 b) { vec2 d = abs(p)-b; return length(max(d, vec2(0.0)))+min(max(d.x, d.y), 0.0); }\nfloat tk_place_image__aa(float d) { return clamp(0.5-d*2048.0, 0.0, 1.0); }\nvec2 tk_place_image__cell_p(vec2 uv, vec4 c) { return vec2(tk_place_image__wrap(uv.x-c.x), uv.y-c.y); }\nfloat tk_place_image__cell_id(vec4 c, float s) { return tk_place_image__h3(floor(c.xy*4096.0+0.5), s); }",
+		"instance": "",
+		"code": "vec4 $(name_uv)_c = $cells($uv);\nvec2 $(name_uv)_b = $(name_uv)_c.zw-vec2($inset);\nvec2 $(name_uv)_p = tk_place_image__cell_p($uv, $(name_uv)_c);\nfloat $(name_uv)_m = tk_place_image__cell_id($(name_uv)_c, $rng) > $keep ? 0.0 : tk_place_image__aa(tk_place_image__box($(name_uv)_p, $(name_uv)_b));\nvec4 $(name_uv)_i = $src(clamp($(name_uv)_p/(2.0*$(name_uv)_b)+vec2(0.5), vec2(0.001), vec2(0.999)));",
+		"inputs": [
+			{
+				"name": "src",
+				"label": "",
+				"type": "rgba",
+				"default": "vec4($uv, 0.0, 1.0)",
+				"shortdesc": "Image in a 0",
+				"longdesc": "Image in a 0..1 square.",
+				"function": true
+			},
+			{
+				"name": "cells",
+				"label": "",
+				"type": "rgba",
+				"default": "vec4(0.5, 0.5, 0.5, 0.5)",
+				"shortdesc": "Cells from Strip Cells or Panel Cells",
+				"longdesc": "Cells from Strip Cells or Panel Cells."
+			}
+		],
+		"outputs": [
+			{
+				"type": "rgba",
+				"rgba": "$(name_uv)_i",
+				"shortdesc": "Image",
+				"longdesc": "The stamped image."
+			},
+			{
+				"type": "f",
+				"f": "$(name_uv)_m",
+				"shortdesc": "Mask",
+				"longdesc": "Where the image is."
+			}
+		],
+		"parameters": [
+			{
+				"name": "inset",
+				"label": "Inset",
+				"type": "float",
+				"default": 0.002,
+				"min": 0,
+				"max": 0.1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Inset",
+				"longdesc": "Margin inside the cell."
+			},
+			{
+				"name": "keep",
+				"label": "Keep",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Keep",
+				"longdesc": "Fraction of the cells that get the image."
+			},
+			{
+				"name": "rng",
+				"label": "Seed",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 100,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Seed",
+				"longdesc": "Layout seed. Link several nodes to one control to keep them in register."
+			}
+		]
+	}
+}

@@ -1,0 +1,180 @@
+{
+	"name": "tk_glow",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"color": {
+			"r": 1,
+			"g": 0.705882,
+			"b": 0.352941,
+			"a": 1
+		},
+		"color2": {
+			"r": 1,
+			"g": 0.705882,
+			"b": 0.352941,
+			"a": 1
+		},
+		"power": 1,
+		"spill": 0.004,
+		"spill_amount": 0.15,
+		"off": 0,
+		"core": 0.4
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Emissive Shape",
+		"kit": "tk_glow",
+		"group": "material",
+		"tags": [
+			"emission",
+			"light",
+			"screen",
+			"window"
+		],
+		"shortdesc": "Emissive Shape",
+		"longdesc": "Turns an SDF into a light: a bright core, coloured falloff and optional per-cell dimming, so rows of windows look occupied instead of uniform.",
+		"global": "float tk_glow__aa(float d) { return clamp(0.5-d*2048.0, 0.0, 1.0); }",
+		"instance": "",
+		"code": "float $(name_uv)_d = $sdf($uv); float $(name_uv)_v = $vary($uv);\nfloat $(name_uv)_on = step($off, $(name_uv)_v)*mix(0.55, 1.0, fract($(name_uv)_v*7.31));\nfloat $(name_uv)_i = tk_glow__aa($(name_uv)_d);\nvec3 $(name_uv)_c = mix($map($uv), $color2.rgb, step(0.6, fract($(name_uv)_v*3.77)));\nvec3 $(name_uv)_e = mix($(name_uv)_c, vec3(1.0), $core*smoothstep(0.0, 0.004, -$(name_uv)_d))*$(name_uv)_i+$(name_uv)_c*$spill_amount*exp(-max($(name_uv)_d, 0.0)/max($spill, 1e-5))*(1.0-$(name_uv)_i);",
+		"inputs": [
+			{
+				"name": "sdf",
+				"label": "",
+				"type": "sdf2d",
+				"default": "0.05",
+				"shortdesc": "Shape of the light",
+				"longdesc": "Shape of the light."
+			},
+			{
+				"name": "vary",
+				"label": "",
+				"type": "f",
+				"default": "1.0",
+				"shortdesc": "Random per cell for dimming",
+				"longdesc": "Random per cell for dimming."
+			},
+			{
+				"name": "prev",
+				"label": "",
+				"type": "rgb",
+				"default": "vec3(0.0)",
+				"shortdesc": "Emission so far; lights add up",
+				"longdesc": "Emission so far; lights add up."
+			},
+			{
+				"name": "map",
+				"label": "",
+				"type": "rgb",
+				"default": "$color.rgb",
+				"shortdesc": "Optional colour image that replaces the Colour setting",
+				"longdesc": "Optional colour image that replaces the Colour setting."
+			}
+		],
+		"outputs": [
+			{
+				"type": "rgb",
+				"rgb": "$prev($uv)+$(name_uv)_e*$(name_uv)_on*$power",
+				"shortdesc": "Emission",
+				"longdesc": "Accumulated emission."
+			},
+			{
+				"type": "f",
+				"f": "$(name_uv)_i",
+				"shortdesc": "Mask",
+				"longdesc": "Shape of the light."
+			}
+		],
+		"parameters": [
+			{
+				"name": "color",
+				"label": "Colour",
+				"type": "color",
+				"default": {
+					"r": 1,
+					"g": 0.705882,
+					"b": 0.352941,
+					"a": 1
+				},
+				"shortdesc": "Colour",
+				"longdesc": "Light colour."
+			},
+			{
+				"name": "color2",
+				"label": "Second colour",
+				"type": "color",
+				"default": {
+					"r": 1,
+					"g": 0.705882,
+					"b": 0.352941,
+					"a": 1
+				},
+				"shortdesc": "Second colour",
+				"longdesc": "Colour of cells with a high random value."
+			},
+			{
+				"name": "power",
+				"label": "Power",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Power",
+				"longdesc": "Brightness."
+			},
+			{
+				"name": "spill",
+				"label": "Spill",
+				"type": "float",
+				"default": 0.004,
+				"min": 0,
+				"max": 0.1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Spill",
+				"longdesc": "Width of the soft halo outside the shape."
+			},
+			{
+				"name": "spill_amount",
+				"label": "Spill amount",
+				"type": "float",
+				"default": 0.15,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Spill amount",
+				"longdesc": "Brightness of the halo."
+			},
+			{
+				"name": "off",
+				"label": "Unlit cells",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Unlit cells",
+				"longdesc": "Fraction of cells that are dark."
+			},
+			{
+				"name": "core",
+				"label": "White core",
+				"type": "float",
+				"default": 0.4,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "White core",
+				"longdesc": "How much the centre clips to white."
+			}
+		]
+	}
+}

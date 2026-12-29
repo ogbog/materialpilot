@@ -1,0 +1,208 @@
+{
+	"name": "tk_pipes",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"y0": 0,
+		"y1": 1,
+		"kind": 0,
+		"count": 3,
+		"radius": 0.4,
+		"sag": 0,
+		"rings": 24,
+		"relief": 0.04,
+		"floor": 0.2,
+		"rng": 1
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Pipes & Cables",
+		"kit": "tk_pipes",
+		"group": "height",
+		"tags": [
+			"pipe",
+			"cable",
+			"hose",
+			"height",
+			"greeble"
+		],
+		"shortdesc": "Pipes & Cables",
+		"longdesc": "Lays parallel pipes, corrugated hoses, braided cable or sagging wires along U. Cross-sections are true circles for the chosen relief, and nearer runs overlap farther ones.",
+		"global": "float tk_pipes__h(vec2 p) { vec3 q = fract(vec3(p.xyx)*0.1031); q += dot(q, q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nfloat tk_pipes__h3(vec2 p, float s) { return tk_pipes__h(p+vec2(s*17.31+3.7, s*7.93+11.1)); }\nfloat tk_pipes__wrap(float x) { return x-floor(x+0.5); }\nvec4 tk_pipes__pipes(vec2 uv, float y0, float y1, float kind, float n, float rad, float sag, float rings, float relief, float fl, float sd) {\n\tvec4 best = vec4(-1.0, 0.0, 0.0, 0.0); float sp = (y1-y0)/n;\n\tfor (int k = 0; k < 24; ++k) {\n\t\tif (float(k) >= n) break; float fk = float(k); float hr = tk_pipes__h3(vec2(fk, 5.0), sd);\n\t\tfloat f1 = 1.0+floor(3.0*tk_pipes__h3(vec2(fk, 6.0), sd)); float ph = 6.2831853*tk_pipes__h3(vec2(fk, 7.0), sd);\n\t\tfloat cy = y0+(fk+0.5)*sp+sag*sp*(0.6*sin(6.2831853*f1*uv.x+ph)+0.4*sin(6.2831853*(f1+2.0)*uv.x+ph*2.3));\n\t\tfloat r = rad*sp*(kind > 3.5 ? 0.6+0.8*hr : 1.0); cy = clamp(cy, y0+r, y1-r); float dv = uv.y-cy; float x = dv/r; float bump = 0.0; float u = uv.x*rings+hr;\n\t\tif (kind > 0.5 && kind < 1.5) r *= 0.86+0.14*sqrt(abs(sin(3.14159265*u)));\n\t\tif (kind > 2.5 && kind < 3.5) { float a = abs(tk_pipes__wrap(u)); r *= a < 0.06 ? 1.0 : 0.78; }\n\t\tx = dv/r; if (abs(x) >= 1.0) continue; float z = sqrt(1.0-x*x); float ang = asin(clamp(x, -1.0, 1.0))/3.14159265;\n\t\tif (kind > 1.5 && kind < 2.5) { float q = u+ang*3.0; float q2 = u-ang*3.0; float w = step(0.5, fract(0.5*(floor(q)+floor(q2)))); bump = -0.14*pow(abs(2.0*fract(w > 0.25 ? q : q2)-1.0), 2.0); }\n\t\tfloat h = fl+r*(z+bump+(kind > 3.5 ? hr*0.8 : 0.0)+0.35)/relief; if (h > best.x) best = vec4(h, 1.0, hr, ang+0.5);\n\t}\n\treturn best;\n}",
+		"instance": "",
+		"code": "vec4 $(name_uv)_r = tk_pipes__pipes($uv, $y0, $y1, $kind, $count, $radius, $sag, $rings, $relief, $floor, $rng);\nfloat $(name_uv)_in = step($y0, $uv.y)*step($uv.y, $y1);",
+		"inputs": [
+			{
+				"name": "h",
+				"label": "",
+				"type": "f",
+				"default": "0.5",
+				"shortdesc": "Height so far",
+				"longdesc": "Height so far. 0.5 is the sheet's zero plane."
+			}
+		],
+		"outputs": [
+			{
+				"type": "f",
+				"f": "$(name_uv)_in > 0.5 ? max($(name_uv)_r.x, $h($uv)) : $h($uv)",
+				"shortdesc": "Height",
+				"longdesc": "Height with the runs laid on top."
+			},
+			{
+				"type": "f",
+				"f": "$(name_uv)_in*$(name_uv)_r.y*step($h($uv), $(name_uv)_r.x)",
+				"shortdesc": "Mask",
+				"longdesc": "Where a run is visible."
+			},
+			{
+				"type": "f",
+				"f": "$(name_uv)_r.z",
+				"shortdesc": "Random per run",
+				"longdesc": "A stable random value per run."
+			}
+		],
+		"parameters": [
+			{
+				"name": "y0",
+				"label": "Top V",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Top V",
+				"longdesc": "Top edge of the strip in sheet V."
+			},
+			{
+				"name": "y1",
+				"label": "Bottom V",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Bottom V",
+				"longdesc": "Bottom edge of the strip in sheet V."
+			},
+			{
+				"name": "kind",
+				"label": "Kind",
+				"type": "enum",
+				"default": 0,
+				"shortdesc": "Kind",
+				"longdesc": "Surface of each run. Options by index: 0=Smooth pipe, 1=Corrugated hose, 2=Braided cable, 3=Flanged pipe, 4=Loose wires.",
+				"values": [
+					{
+						"name": "Smooth pipe",
+						"value": "0.0"
+					},
+					{
+						"name": "Corrugated hose",
+						"value": "1.0"
+					},
+					{
+						"name": "Braided cable",
+						"value": "2.0"
+					},
+					{
+						"name": "Flanged pipe",
+						"value": "3.0"
+					},
+					{
+						"name": "Loose wires",
+						"value": "4.0"
+					}
+				]
+			},
+			{
+				"name": "count",
+				"label": "Runs",
+				"type": "float",
+				"default": 3,
+				"min": 1,
+				"max": 24,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Runs",
+				"longdesc": "Number of parallel runs."
+			},
+			{
+				"name": "radius",
+				"label": "Radius",
+				"type": "float",
+				"default": 0.4,
+				"min": 0.05,
+				"max": 1.5,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Radius",
+				"longdesc": "Radius relative to the spacing between runs."
+			},
+			{
+				"name": "sag",
+				"label": "Wander",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 2,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Wander",
+				"longdesc": "Sideways wander, in run spacings."
+			},
+			{
+				"name": "rings",
+				"label": "Rings / twists",
+				"type": "float",
+				"default": 24,
+				"min": 1,
+				"max": 512,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Rings / twists",
+				"longdesc": "Corrugations, twists or flanges across the sheet."
+			},
+			{
+				"name": "relief",
+				"label": "Relief",
+				"type": "float",
+				"default": 0.04,
+				"min": 0.001,
+				"max": 0.5,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Relief",
+				"longdesc": "Must match the PBR Finish relief so pipes stay round."
+			},
+			{
+				"name": "floor",
+				"label": "Floor height",
+				"type": "float",
+				"default": 0.2,
+				"min": 0,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Floor height",
+				"longdesc": "Height of the channel the runs sit on."
+			},
+			{
+				"name": "rng",
+				"label": "Seed",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 100,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Seed",
+				"longdesc": "Random seed."
+			}
+		]
+	}
+}

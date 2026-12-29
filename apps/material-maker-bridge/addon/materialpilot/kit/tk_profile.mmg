@@ -1,0 +1,163 @@
+{
+	"name": "tk_profile",
+	"type": "shader",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"parameters": {
+		"y0": 0,
+		"y1": 1,
+		"profile": 0,
+		"amount": 0.2,
+		"count": 1,
+		"gutter": 0.001
+	},
+	"seed_int": 0,
+	"shader_model": {
+		"name": "Extruded Profile",
+		"kit": "tk_profile",
+		"group": "height",
+		"tags": [
+			"trim",
+			"height",
+			"molding",
+			"edge"
+		],
+		"shortdesc": "Extruded Profile",
+		"longdesc": "Adds a cross-section extruded along U inside a strip: half round, cove, ogee, 45 degree edge trim, fins or rails. These are the strips you map onto mesh edges.",
+		"global": "float tk_profile__xprof(float v, float t) {\n\tfloat c = abs(v-0.5)*2.0;\n\tif (t < 0.5) return sqrt(max(0.0, 1.0-c*c)); if (t < 1.5) return 1.0-sqrt(max(0.0, 1.0-(1.0-c)*(1.0-c)));\n\tif (t < 2.5) return v < 0.45 ? 0.5*sqrt(max(0.0, 1.0-pow(1.0-v/0.45, 2.0))) : v < 0.9 ? 0.5+0.5*(1.0-cos((v-0.45)/0.45*3.14159265))*0.5 : 1.0-smoothstep(0.94, 1.0, v);\n\tif (t < 3.5) return clamp((1.0-c)*2.5, 0.0, 1.0); if (t < 4.5) return floor(clamp(1.0-c, 0.0, 0.999)*4.0)/3.0*0.9+0.1*fract((1.0-c)*4.0);\n\tif (t < 5.5) return clamp((1.0-c)*4.0, 0.0, 1.0); float r = abs(c-0.55)/0.3; return sqrt(max(0.0, 1.0-r*r));\n}",
+		"instance": "",
+		"code": "float $(name_uv)_v = ($uv.y-$y0-$gutter)/max($y1-$y0-2.0*$gutter, 1e-5);\nfloat $(name_uv)_in = step(0.0, $(name_uv)_v)*step($(name_uv)_v, 1.0);\nfloat $(name_uv)_t = $(name_uv)_in*tk_profile__xprof(fract(clamp($(name_uv)_v, 0.0, 0.99999)*$count), $profile);",
+		"inputs": [
+			{
+				"name": "h",
+				"label": "",
+				"type": "f",
+				"default": "0.5",
+				"shortdesc": "Height so far",
+				"longdesc": "Height so far. 0.5 is the sheet's zero plane."
+			}
+		],
+		"outputs": [
+			{
+				"type": "f",
+				"f": "$h($uv)+$amount*$(name_uv)_t",
+				"shortdesc": "Height",
+				"longdesc": "Height with the profile added."
+			},
+			{
+				"type": "f",
+				"f": "$(name_uv)_in",
+				"shortdesc": "Mask",
+				"longdesc": "Strip mask without the gutter."
+			},
+			{
+				"type": "f",
+				"f": "$(name_uv)_t",
+				"shortdesc": "Profile",
+				"longdesc": "The bare 0..1 profile."
+			}
+		],
+		"parameters": [
+			{
+				"name": "y0",
+				"label": "Top V",
+				"type": "float",
+				"default": 0,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Top V",
+				"longdesc": "Top edge of the strip in sheet V."
+			},
+			{
+				"name": "y1",
+				"label": "Bottom V",
+				"type": "float",
+				"default": 1,
+				"min": 0,
+				"max": 1,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Bottom V",
+				"longdesc": "Bottom edge of the strip in sheet V."
+			},
+			{
+				"name": "profile",
+				"label": "Profile",
+				"type": "enum",
+				"default": 0,
+				"shortdesc": "Profile",
+				"longdesc": "Cross-section. Options by index: 0=Half round, 1=Cove, 2=Ogee, 3=45 edge trim, 4=Steps, 5=Fins, 6=Double rail.",
+				"values": [
+					{
+						"name": "Half round",
+						"value": "0.0"
+					},
+					{
+						"name": "Cove",
+						"value": "1.0"
+					},
+					{
+						"name": "Ogee",
+						"value": "2.0"
+					},
+					{
+						"name": "45 edge trim",
+						"value": "3.0"
+					},
+					{
+						"name": "Steps",
+						"value": "4.0"
+					},
+					{
+						"name": "Fins",
+						"value": "5.0"
+					},
+					{
+						"name": "Double rail",
+						"value": "6.0"
+					}
+				]
+			},
+			{
+				"name": "amount",
+				"label": "Amount",
+				"type": "float",
+				"default": 0.2,
+				"min": -1,
+				"max": 1,
+				"step": 0.001,
+				"control": "None",
+				"shortdesc": "Amount",
+				"longdesc": "Height of the profile; negative cuts."
+			},
+			{
+				"name": "count",
+				"label": "Repeats",
+				"type": "float",
+				"default": 1,
+				"min": 1,
+				"max": 64,
+				"step": 1,
+				"control": "None",
+				"shortdesc": "Repeats",
+				"longdesc": "Repeats the profile down the strip."
+			},
+			{
+				"name": "gutter",
+				"label": "Gutter",
+				"type": "float",
+				"default": 0.001,
+				"min": 0,
+				"max": 0.05,
+				"step": 0.0001,
+				"control": "None",
+				"shortdesc": "Gutter",
+				"longdesc": "Flat margin at both strip edges so mips do not bleed."
+			}
+		]
+	}
+}

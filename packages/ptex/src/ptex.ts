@@ -169,6 +169,16 @@ function makeUnknownPorts(nodeId: string, direction: Port["direction"], count: n
   }));
 }
 
+/** Trim Kit nodes are saved as inline shaders; the kit id inside the shader model identifies them. */
+function kitId(raw: RawPtexNode): string | undefined {
+  const model = raw.shader_model as { kit?: unknown } | undefined;
+  return raw.type === "shader" && typeof model?.kit === "string" ? model.kit : undefined;
+}
+
+function shaderTitle(raw: RawPtexNode): string {
+  return String((raw.shader_model as { name?: unknown } | undefined)?.name ?? raw.name);
+}
+
 export function ptexToSnapshot(
   project: RawPtexProject,
   projectId: string,
@@ -192,7 +202,7 @@ export function ptexToSnapshot(
     const nodeId = stableNativeId("node", projectId, raw.name);
     let descriptor;
     try {
-      descriptor = catalog.get(raw.type);
+      descriptor = catalog.get(kitId(raw) ?? raw.type);
     } catch {
       descriptor = undefined;
     }
@@ -235,6 +245,7 @@ export function ptexToSnapshot(
       ),
       metadata: {
         rawType: raw.type,
+        ...(kitId(raw) ? { kit: kitId(raw), title: shaderTitle(raw) } : {}),
         ...(raw.nodes ? { nestedGraph: raw.nodes } : {}),
         ...(raw.type === "comment"
           ? {
@@ -306,6 +317,13 @@ export function snapshotToPtex(
   catalog = new NodeCatalog()
 ): RawPtexProject {
   const nodes: RawPtexNode[] = snapshot.nodes.map((node) => {
+    if (node.typeId.startsWith("mm.kit.")) {
+      throw new MaterialPilotError(
+        "INVALID_REQUEST",
+        `${node.displayName} is a Trim Kit node; its shader lives in the native bridge.`,
+        { repairSuggestion: "Connect to a running Material Maker and save the project there." }
+      );
+    }
     let rawType = typeof node.metadata.rawType === "string" ? node.metadata.rawType : undefined;
     if (!rawType) {
       try {
