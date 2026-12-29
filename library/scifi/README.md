@@ -2,6 +2,8 @@
 
 Eight Material Maker 1.8 materials built entirely through the MCP with the [Trim Kit](../../docs/user/trim-kit.md). The `.ptex` files in `ptex/` are the source of truth and open in a stock Material Maker. They default to 4096 px; everything is resolution independent, so 8192 only needs a different output size.
 
+![All eight sheets](overview.jpg)
+
 - `materials/`: one readable recipe per material
 - `lib/`: the recipe language (stages become frames, titles become node names)
 - `build.mjs`: `node library/scifi/build.mjs [name ...]` rebuilds graphs in a running Material Maker
